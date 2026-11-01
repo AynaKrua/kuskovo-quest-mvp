@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Стартовая страница</title>
+
     <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/index.css">
 </head>
 <body>
 
-    <!-- app-container — класс из base.css (центрируется на больших экранах) -->
     <div class="app-container">
 
-        <!-- Шапка -->
         <header class="header">
             <a href="#" class="logo" aria-label="Кусково — на главную">
                 <span class="logo__text">КУСКОВО</span>
@@ -24,9 +24,9 @@
             </button>
         </header>
 
-        <!-- Хиро-блок -->
+        <!-- 👇 БАННЕР: картинку меняешь в src -->
         <section class="hero">
-            <div class="hero__bg" aria-hidden="true"></div>
+            <img class="hero__img" src="assets/banner.png" alt="">
 
             <div class="hero__content">
                 <h1 class="hero__title">КВЕСТ В УСАДЬБЕ КУСКОВО</h1>
@@ -38,7 +38,6 @@
             </div>
         </section>
 
-        <!-- Основной контент -->
         <main class="content">
 
             <div class="content__intro">
