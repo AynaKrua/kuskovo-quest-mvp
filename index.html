@@ -3,12 +3,61 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Название страницы</title>
+    <title>Стартовая страница</title>
+    <link rel="stylesheet" href="css/base.css">
 </head>
 <body>
 
-    <!-- Здесь будет контент страницы -->
-    <!-- Это точка входа, первое что видит браузер и пользователь -->
+    <!-- app-container — класс из base.css (центрируется на больших экранах) -->
+    <div class="app-container">
+
+        <!-- Шапка -->
+        <header class="header">
+            <a href="#" class="logo" aria-label="Кусково — на главную">
+                <span class="logo__text">КУСКОВО</span>
+            </a>
+
+            <button class="menu-btn" type="button" aria-label="Открыть меню">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </header>
+
+        <!-- Хиро-блок -->
+        <section class="hero">
+            <div class="hero__bg" aria-hidden="true"></div>
+
+            <div class="hero__content">
+                <h1 class="hero__title">КВЕСТ В УСАДЬБЕ КУСКОВО</h1>
+                <p class="hero__subtitle">
+                    Изучите исторические факты об архитектурно-парковом
+                    ансамбле «Кусково», поучаствуйте в интерактиве
+                    и получите сувенир
+                </p>
+            </div>
+        </section>
+
+        <!-- Основной контент -->
+        <main class="content">
+
+            <div class="content__intro">
+                <h2 class="content__title">Больше, чем прогулка</h2>
+                <p class="content__text">
+                    Мы создали квест, чтобы сделать знакомство с усадьбой
+                    Кусково интереснее и увлекательнее. Открывайте историю
+                    и исследуйте усадьбу в новом формате!
+                </p>
+            </div>
+
+            <div class="content__actions">
+                <button class="btn btn--primary" type="button">Пройти квест</button>
+                <button class="btn btn--secondary" type="button">О проекте</button>
+            </div>
+
+        </main>
+
+    </div>
 
 </body>
 </html>
