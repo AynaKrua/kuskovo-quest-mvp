@@ -147,3 +147,17 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+
+# --- ВРЕМЕННО ИГНОРИРУЕМ ВСЕ КАРТИНКИ ВЕЗДЕ ---
+# (Уберем эти строки, когда будем добавлять реальные ассеты)
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.svg
+*.psd
+*.fig
+*.ai
+*.bmp
