@@ -1,4 +1,170 @@
 /* ============================================
    BASE: Базовые настройки, сброс и переменные
    Подключается на: ВСЕХ страницах
+   
+   Этот файл подключается ПЕРВЫМ на всех страницах.
+   Здесь: шрифты, цвета, сброс стилей, переменные.
    ============================================ */
+
+/* --------------------------------------------
+   1. ПОДКЛЮЧЕНИЕ ШРИФТОВ
+   -------------------------------------------- */
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat+Alternates:wght@400;500;700&display=swap');
+
+/* --------------------------------------------
+   2. CSS ПЕРЕМЕННЫЕ (Design Tokens)
+   -------------------------------------------- */
+:root {
+  /* Цвета */
+  --color-bg: #FBEEEB;           /* Основной фон страницы */
+  --color-primary: #423735;      /* Основной текст и кнопки */
+  --color-accent: #EEC49F;       /* Акцентный цвет (декор) */
+  --color-white: #FFFFFF;        /* Белый */
+  --color-overlay: rgba(66, 55, 53, 0.67); /* Полупрозрачная плашка */
+  
+  /* Шрифты */
+  --font-heading: 'Montserrat Alternates', sans-serif; /* Заголовки, логотип */
+  --font-body: 'Lato', sans-serif;                     /* Основной текст */
+  
+  /* Размеры */
+  --max-width: 470px;          /* Максимальная ширина контента */
+  --status-bar-height: 44px;   /* Высота статус-бара (время/батарея) */
+  --header-height: 104px;      /* Высота шапки с логотипом */
+  
+  /* Отступы */
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 29px;
+  
+  /* Радиус скругления */
+  --radius-md: 12px;   /* Кнопки */
+  --radius-lg: 17px;   /* Логотип, плашки */
+  --radius-xl: 24px;   /* Оверлеи */
+  
+  /* Тени */
+  --shadow-sm: 0px 2px 4px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0px 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+/* --------------------------------------------
+   3. СБРОС СТИЛЕЙ (Reset)
+   -------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;  /* Учитывать padding/width вместе */
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;         /* Базовый размер шрифта */
+  -webkit-font-smoothing: antialiased;  /* Сглаживание шрифтов */
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-body);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--color-primary);
+  background-color: var(--color-bg);
+  min-height: 100vh;       /* На всю высоту экрана */
+  overflow-x: hidden;      /* Скрываем горизонтальную прокрутку */
+}
+
+/* --------------------------------------------
+   4. БАЗОВЫЕ ЭЛЕМЕНТЫ
+   -------------------------------------------- */
+
+/* Ссылки */
+a {
+  text-decoration: none;
+  color: inherit;          /* Наследуем цвет от родителя */
+}
+
+/* Кнопки */
+button {
+  font-family: inherit;    /* Наследуем шрифт от body */
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+/* Изображения */
+img {
+  max-width: 100%;         /* Не вылазят за контейнер */
+  display: block;          /* Убираем отступ снизу */
+}
+
+/* Списки */
+ul, ol {
+  list-style: none;
+}
+
+/* --------------------------------------------
+   5. БАЗОВАЯ ТИПОГРАФИКА
+   -------------------------------------------- */
+
+/* Заголовки (общие стили) */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Основной текст */
+p {
+  font-family: var(--font-body);
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* --------------------------------------------
+   6. УТИЛИТЫ (вспомогательные классы)
+   -------------------------------------------- */
+
+/* Скрыть элемент */
+.hidden {
+  display: none !important;
+}
+
+/* Flexbox центрирование */
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* На всю ширину */
+.w-full {
+  width: 100%;
+}
+
+/* --------------------------------------------
+   7. АДАПТИВНОСТЬ (Mobile First)
+   -------------------------------------------- */
+
+/* Для экранов шире 470px (планшеты/десктоп) */
+@media (min-width: 471px) {
+  body {
+    /* Центрируем контент на больших экранах */
+    display: flex;
+    justify-content: center;
+  }
+  
+  .app-container {
+    max-width: var(--max-width);
+    width: 100%;
+    border-left: 1px solid #e0d5d2;
+    border-right: 1px solid #e0d5d2;
+  }
+}
+
+/* Для очень маленьких экранов (320px) */
+@media (max-width: 375px) {
+  html {
+    font-size: 14px;  /* Чуть уменьшаем шрифты */
+  }
+}
