@@ -4,3 +4,9 @@
  * Что будет: импорты модулей, определение текущей страницы,
  * запуск нужных функций (инициализация карты, меню и т.д.)
  */
+
+import { initSidebar } from './components.js';
+
+document.addEventListener('DOMContentLoaded', () => {
+    initSidebar();
+});
