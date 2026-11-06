@@ -4,11 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Карта — Кусково</title>
-  
-  <!-- Leaflet CSS (подключат программисты) -->
+
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  
-  <!-- Ваши CSS файлы -->
+
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/sidebar.css">
@@ -16,51 +14,52 @@
 </head>
 <body>
 
-  <!-- Шапка с логотипом и бургером -->
-  <header class="header">
-    <div class="header__logo">
-      <a href="index.html" class="logo-pill">
-        <span class="logo-pill__text">КУСКОВО</span>
+  <div class="app-container">
+
+    <!-- Шапка внутри контейнера, как на index.html -->
+    <header class="header header--fixed">
+      <a href="index.html" class="logo" aria-label="Кусково — на главную">
+        <span class="logo__text">КУСКОВО</span>
       </a>
+
+      <button class="menu-btn" id="burgerBtn" type="button" aria-label="Открыть меню">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </header>
+
+    <!-- Карта -->
+    <div id="map" class="map"></div>
+
+    <!-- Кнопки зума -->
+    <div class="map-controls">
+      <button class="map-controls__btn" id="zoomIn" type="button" aria-label="Приблизить">
+        <span class="map-controls__icon">+</span>
+      </button>
+      <button class="map-controls__btn" id="zoomOut" type="button" aria-label="Отдалить">
+        <span class="map-controls__icon">−</span>
+      </button>
     </div>
-    
-    <!-- Бургер-кнопка -->
-    <button class="burger-btn" id="burgerBtn" aria-label="Открыть меню">
-      <span class="burger-btn__line"></span>
-      <span class="burger-btn__line"></span>
-      <span class="burger-btn__line"></span>
-    </button>
-  </header>
 
-  <!-- КОНТЕЙНЕР ДЛЯ КАРТЫ (сюда Leaflet вставит карту) -->
-  <div id="map" class="map"></div>
-
-  <!-- Кнопки управления зумом (Leaflet сам их создаст, но можно и свои) -->
-  <div class="map-controls">
-    <button class="map-controls__btn" id="zoomIn" aria-label="Приблизить">
-      <span class="map-controls__icon">+</span>
-    </button>
-    <button class="map-controls__btn" id="zoomOut" aria-label="Отдалить">
-      <span class="map-controls__icon">−</span>
-    </button>
-  </div>
-
-  <!-- Кнопка "Пройденные точки" снизу -->
-  <div class="map-progress">
-    <div class="map-progress__panel">
-      <span class="map-progress__text">Пройденные точки</span>
-      <div class="map-progress__dots">
-        <span class="map-progress__dot map-progress__dot--active"></span>
-        <span class="map-progress__dot map-progress__dot--active"></span>
-        <span class="map-progress__dot"></span>
-        <span class="map-progress__dot"></span>
-        <span class="map-progress__dot"></span>
+    <!-- Панель прогресса -->
+    <div class="map-progress">
+      <div class="map-progress__panel">
+        <span class="map-progress__text">Пройденные точки</span>
+        <div class="map-progress__dots">
+          <span class="map-progress__dot map-progress__dot--active"></span>
+          <span class="map-progress__dot map-progress__dot--active"></span>
+          <span class="map-progress__dot"></span>
+          <span class="map-progress__dot"></span>
+          <span class="map-progress__dot"></span>
+        </div>
+        <button class="map-progress__show-btn" id="showProgressBtn" type="button">Показать</button>
       </div>
-      <button class="map-progress__show-btn" id="showProgressBtn">Показать</button>
     </div>
+
   </div>
 
-  <!-- Боковое меню (sidebar) -->
+  <!-- Sidebar -->
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
   <aside class="sidebar" id="sidebar">
     <div class="sidebar__header">
@@ -71,28 +70,20 @@
         <span class="sidebar__dept-name">Департамент<br>культуры города Москвы</span>
       </div>
     </div>
-    
+
     <div class="sidebar__brand">
       <h1 class="sidebar__title">КУСКОВО</h1>
     </div>
-    
+
     <nav class="sidebar__nav">
       <ul class="sidebar__menu">
-        <li class="sidebar__item">
-          <a href="map.html" class="sidebar__link">Карта</a>
-        </li>
-        <li class="sidebar__item">
-          <a href="#" class="sidebar__link">Промокоды</a>
-        </li>
-        <li class="sidebar__item">
-          <a href="about.html" class="sidebar__link">О проекте</a>
-        </li>
-        <li class="sidebar__item">
-          <a href="contact.html" class="sidebar__link">Контакты</a>
-        </li>
+        <li class="sidebar__item"><a href="map.html" class="sidebar__link">Карта</a></li>
+        <li class="sidebar__item"><a href="#" class="sidebar__link">Промокоды</a></li>
+        <li class="sidebar__item"><a href="about.html" class="sidebar__link">О проекте</a></li>
+        <li class="sidebar__item"><a href="contact.html" class="sidebar__link">Контакты</a></li>
       </ul>
     </nav>
-    
+
     <div class="sidebar__footer">
       <a href="tel:+78005553535" class="sidebar__phone">+7 800 555 35 35</a>
       <a href="mailto:info@kuskovo.ru" class="sidebar__contact-btn">
@@ -105,11 +96,8 @@
     </div>
   </aside>
 
-  <!-- Leaflet JS (подключат программисты) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  
-  <!-- Все JS подключаются через main.js -->
   <script type="module" src="/js/main.js"></script>
-  
+
 </body>
 </html>

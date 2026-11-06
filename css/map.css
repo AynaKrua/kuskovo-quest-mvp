@@ -1,79 +1,56 @@
 /* ============================================
-   MAP: Страница карты
+   MAP.CSS - СТИЛИ КАРТЫ
    Подключается на: map.html
    ============================================ */
 
-   /* ============================================
-   MAP.CSS - СТИЛИ КАРТЫ
-   ============================================ */
-
 /* --------------------------------------------
-   1. ШАПКА (HEADER)
+   1. КОНТЕЙНЕР
    -------------------------------------------- */
-.header {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 20px 24px;
-  height: 104px;
-  z-index: 100;
-  pointer-events: none; /* Чтобы клики проходили сквозь пустые места */
+/* .app-container уже центрируется в base.css.
+   position: relative нужен, чтобы .header--fixed,
+   .map-controls и .map-progress позиционировались
+   относительно колонки, а не вьюпорта. */
+   
+.app-container {
+  position: relative;
+  min-height: 100vh;        /* ← добавили */
+  min-height: 100dvh;
 }
-
-.header > * {
-  pointer-events: auto; /* Возвращаем клики для элементов шапки */
-}
-
-/* Логотип в шапке */
-.logo-pill {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 247px;
-  height: 56px;
-  background: var(--color-primary);
-  box-shadow: var(--shadow-sm);
-  border-radius: var(--radius-lg);
-}
-
-.logo-pill__text {
-  font-family: var(--font-heading);
-  font-weight: 400;
-  font-size: 36px;
-  line-height: 44px;
-  color: var(--color-white);
-}
-
-/* --------------------------------------------
-   2. КОНТЕЙНЕР КАРТЫ
-   -------------------------------------------- */
 .map {
-  position: fixed;
-  top: 0;
-  left: 0;
+  position: relative;
   width: 100%;
   height: 100vh;
+  height: 100dvh;   /* modern mobile browsers */
+  min-height: 500px; /* страховка: если всё сломалось — карта хотя бы видна */
   z-index: 1;
-  background: #B8D4B0; /* Цвет фона (зеленоватый как на макете) */
+  background: #B8D4B0;
 }
 
-/* Leaflet контейнер (переопределяем стили) */
 .leaflet-container {
   width: 100%;
-  height: 100%;
   background: #B8D4B0;
   font-family: var(--font-body);
 }
 
 /* --------------------------------------------
-   3. КНОПКИ УПРАВЛЕНИЯ ЗУМОМ (справа)
+   2. ШАПКА поверх карты
+   -------------------------------------------- */
+/* Переопределяем position: fixed → absolute,
+   чтобы шапка не растягивалась на весь viewport */
+.app-container > .header--fixed {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 100;
+}
+
+/* --------------------------------------------
+   3. КНОПКИ ЗУМА
    -------------------------------------------- */
 .map-controls {
-  position: fixed;
+  position: absolute;
   right: 20px;
   top: 237px;
   display: flex;
@@ -97,9 +74,7 @@
   padding: 0;
 }
 
-.map-controls__btn:active {
-  transform: scale(0.95);
-}
+.map-controls__btn:active { transform: scale(0.95); }
 
 .map-controls__icon {
   font-family: var(--font-heading);
@@ -109,23 +84,21 @@
   line-height: 1;
 }
 
-/* Стандартные кнопки Leaflet (скрываем, используем свои) */
-.leaflet-control-zoom {
-  display: none !important;
-}
+.leaflet-control-zoom { display: none !important; }
 
 /* --------------------------------------------
-   4. ПАНЕЛЬ ПРОГРЕССА (снизу)
+   4. ПАНЕЛЬ ПРОГРЕССА
    -------------------------------------------- */
 .map-progress {
-  position: fixed;
+  position: absolute;
   bottom: 40px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 10;
   width: 100%;
-  max-width: 470px;
   padding: 0 20px;
+  display: flex;
+  justify-content: center;
 }
 
 .map-progress__panel {
@@ -139,7 +112,6 @@
   box-shadow: var(--shadow-sm);
   border-radius: var(--radius-lg);
   padding: 18px 29px;
-  margin: 0 auto;
 }
 
 .map-progress__text {
@@ -150,7 +122,6 @@
   color: var(--color-white);
 }
 
-/* Точки прогресса */
 .map-progress__dots {
   display: flex;
   align-items: center;
@@ -165,10 +136,7 @@
   position: relative;
 }
 
-/* Активная (пройденная) точка */
-.map-progress__dot--active {
-  background: var(--color-bg);
-}
+.map-progress__dot--active { background: var(--color-bg); }
 
 .map-progress__dot--active::after {
   content: '';
@@ -182,7 +150,6 @@
   background: var(--color-bg);
 }
 
-/* Кнопка "Показать" */
 .map-progress__show-btn {
   font-family: var(--font-body);
   font-weight: 700;
@@ -197,16 +164,11 @@
   transition: opacity 0.2s ease;
 }
 
-.map-progress__show-btn:hover {
-  opacity: 0.8;
-}
-
-.map-progress__show-btn:active {
-  opacity: 0.6;
-}
+.map-progress__show-btn:hover  { opacity: 0.8; }
+.map-progress__show-btn:active { opacity: 0.6; }
 
 /* --------------------------------------------
-   5. МАРКЕРЫ НА КАРТЕ (кастомные)
+   5. МАРКЕРЫ
    -------------------------------------------- */
 .map-marker {
   display: flex;
@@ -218,7 +180,6 @@
   position: relative;
 }
 
-/* Внешний круг маркера */
 .map-marker__outer {
   width: 63px;
   height: 63px;
@@ -229,10 +190,7 @@
   position: relative;
 }
 
-/* Пройденный маркер (зеленый с галочкой) */
-.map-marker--completed .map-marker__outer {
-  background: var(--color-map-green);
-}
+.map-marker--completed .map-marker__outer { background: var(--color-map-green); }
 
 .map-marker--completed .map-marker__inner {
   width: 53px;
@@ -254,10 +212,7 @@
   margin-top: 4px;
 }
 
-/* Непройденный маркер (коричневый с номером) */
-.map-marker--pending .map-marker__outer {
-  background: var(--color-primary);
-}
+.map-marker--pending .map-marker__outer { background: var(--color-primary); }
 
 .map-marker--pending .map-marker__inner {
   width: 53px;
@@ -274,7 +229,6 @@
   color: var(--color-primary);
 }
 
-/* Подпись под маркером */
 .map-marker__label {
   position: absolute;
   top: 70px;
@@ -292,13 +246,8 @@
   box-shadow: var(--shadow-sm);
 }
 
-/* Стандартные маркеры Leaflet (скрываем) */
-.leaflet-marker-icon {
-  display: none !important;
-}
-
 /* --------------------------------------------
-   6. POPUP (всплывающие окна)
+   6. POPUP
    -------------------------------------------- */
 .leaflet-popup-content-wrapper {
   background: var(--color-bg);
@@ -314,104 +263,4 @@
   margin: 12px 16px;
 }
 
-.leaflet-popup-tip {
-  background: var(--color-bg);
-}
-
-/* --------------------------------------------
-   7. АДАПТИВНОСТЬ
-   -------------------------------------------- */
-
-/* Для маленьких экранов (320-375px) */
-@media (max-width: 375px) {
-  .header {
-    padding: 16px 20px;
-    height: 90px;
-  }
-  
-  .logo-pill {
-    width: 200px;
-    height: 48px;
-  }
-  
-  .logo-pill__text {
-    font-size: 28px;
-    line-height: 36px;
-  }
-  
-  .map-controls {
-    top: 200px;
-    right: 16px;
-  }
-  
-  .map-controls__btn {
-    width: 48px;
-    height: 48px;
-  }
-  
-  .map-controls__icon {
-    font-size: 24px;
-  }
-  
-  .map-progress {
-    bottom: 30px;
-    padding: 0 16px;
-  }
-  
-  .map-progress__panel {
-    width: 220px;
-    min-height: 100px;
-    padding: 16px 24px;
-  }
-  
-  .map-progress__text {
-    font-size: 16px;
-  }
-  
-  .map-progress__show-btn {
-    font-size: 16px;
-  }
-}
-
-/* Для больших экранов (планшеты 768px+) */
-@media (min-width: 768px) {
-  .map-progress {
-    max-width: 470px;
-  }
-  
-  .map-controls {
-    right: 30px;
-    top: 250px;
-  }
-}
-
-/* Для десктопа (шире 470px) */
-@media (min-width: 471px) {
-  body {
-    background: #e0d5d2;
-  }
-  
-  .header {
-    max-width: 470px;
-    left: 50%;
-    transform: translateX(-50%);
-  }
-  
-  .map {
-    max-width: 470px;
-    left: 50%;
-    transform: translateX(-50%);
-    border-left: 1px solid #d0c5c2;
-    border-right: 1px solid #d0c5c2;
-  }
-  
-  .map-progress {
-    max-width: 470px;
-    left: 50%;
-    transform: translateX(-50%);
-  }
-  
-  .map-controls {
-    right: calc(50% - 235px + 20px);
-  }
-}
+.leaflet-popup-tip { background: var(--color-bg); }
