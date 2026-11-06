@@ -1,14 +1,123 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Название страницы</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Карта — Кусково</title>
+  
+  <!-- Leaflet CSS (подключат программисты) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  
+  <!-- Ваши CSS файлы -->
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/sidebar.css">
+  <link rel="stylesheet" href="css/map.css">
 </head>
 <body>
 
-    <!-- Здесь будет контент страницы -->
-    <!-- это карта (самая главная страница квеста) -->
+  <!-- Шапка с логотипом и бургером -->
+  <header class="header">
+    <div class="header__logo">
+      <a href="index.html" class="logo-pill">
+        <span class="logo-pill__text">КУСКОВО</span>
+      </a>
+    </div>
+    
+    <!-- Бургер-кнопка -->
+    <button class="burger-btn" id="burgerBtn" aria-label="Открыть меню">
+      <span class="burger-btn__line"></span>
+      <span class="burger-btn__line"></span>
+      <span class="burger-btn__line"></span>
+    </button>
+  </header>
 
+  <!-- КОНТЕЙНЕР ДЛЯ КАРТЫ (сюда Leaflet вставит карту) -->
+  <div id="map" class="map"></div>
+
+  <!-- Кнопки управления зумом (Leaflet сам их создаст, но можно и свои) -->
+  <div class="map-controls">
+    <button class="map-controls__btn" id="zoomIn" aria-label="Приблизить">
+      <span class="map-controls__icon">+</span>
+    </button>
+    <button class="map-controls__btn" id="zoomOut" aria-label="Отдалить">
+      <span class="map-controls__icon">−</span>
+    </button>
+  </div>
+
+  <!-- Кнопка "Пройденные точки" снизу -->
+  <div class="map-progress">
+    <div class="map-progress__panel">
+      <span class="map-progress__text">Пройденные точки</span>
+      <div class="map-progress__dots">
+        <span class="map-progress__dot map-progress__dot--active"></span>
+        <span class="map-progress__dot map-progress__dot--active"></span>
+        <span class="map-progress__dot"></span>
+        <span class="map-progress__dot"></span>
+        <span class="map-progress__dot"></span>
+      </div>
+      <button class="map-progress__show-btn" id="showProgressBtn">Показать</button>
+    </div>
+  </div>
+
+  <!-- Боковое меню (sidebar) -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar__header">
+      <div class="sidebar__logo-dept">
+        <svg width="60" height="60" viewBox="0 0 60 60" fill="none">
+          <rect width="60" height="60" fill="#FFFFFF" opacity="0.1"/>
+        </svg>
+        <span class="sidebar__dept-name">Департамент<br>культуры города Москвы</span>
+      </div>
+    </div>
+    
+    <div class="sidebar__brand">
+      <h1 class="sidebar__title">КУСКОВО</h1>
+    </div>
+    
+    <nav class="sidebar__nav">
+      <ul class="sidebar__menu">
+        <li class="sidebar__item">
+          <a href="map.html" class="sidebar__link">Карта</a>
+        </li>
+        <li class="sidebar__item">
+          <a href="#" class="sidebar__link">Промокоды</a>
+        </li>
+        <li class="sidebar__item">
+          <a href="about.html" class="sidebar__link">О проекте</a>
+        </li>
+        <li class="sidebar__item">
+          <a href="contact.html" class="sidebar__link">Контакты</a>
+        </li>
+      </ul>
+    </nav>
+    
+    <div class="sidebar__footer">
+      <a href="tel:+78005553535" class="sidebar__phone">+7 800 555 35 35</a>
+      <a href="mailto:info@kuskovo.ru" class="sidebar__contact-btn">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+          <rect x="0.8" y="0.8" width="24.4" height="24.4" stroke="#EEC49F" stroke-width="1.6" rx="4"/>
+          <path d="M6 10L13 15L20 10" stroke="#EEC49F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Напишите нам</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Leaflet JS (подключат программисты) -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  
+  <!-- Ваш JS -->
+  <script src="js/sidebar.js"></script>
+  <script src="js/map.js"></script>
+  
+  <!-- Скрипт для программистов (инициализация карты) -->
+  <script>
+    // Программисты напишут здесь код инициализации карты
+    // Пример:
+    // const map = L.map('map').setView([55.7558, 37.7700], 13);
+    // L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+  </script>
 </body>
 </html>
