@@ -108,16 +108,8 @@
   <!-- Leaflet JS (подключат программисты) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   
-  <!-- Ваш JS -->
-  <script src="js/sidebar.js"></script>
-  <script src="js/map.js"></script>
+  <!-- Все JS подключаются через main.js -->
+  <script type="module" src="/js/main.js"></script>
   
-  <!-- Скрипт для программистов (инициализация карты) -->
-  <script>
-    // Программисты напишут здесь код инициализации карты
-    // Пример:
-    // const map = L.map('map').setView([55.7558, 37.7700], 13);
-    // L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
-  </script>
 </body>
 </html>
