@@ -2,3 +2,98 @@
    QR: Экран завершения (Промокод и QR)
    Подключается на: qr.html
    ============================================ */
+
+   /* ============================================
+   QR.CSS - Экран завершения квеста
+   ============================================ */
+
+/* Основной контейнер страницы */
+.qr-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 25px;
+    text-align: center;
+    min-height: calc(100vh - 104px); /* Вычитаем высоту шапки */
+}
+
+/* Заголовок "Спасибо за участие!" */
+.qr-title {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 36px;
+    line-height: 44px;
+    color: var(--color-primary);
+    margin-bottom: 40px;
+}
+
+/* Обертка для картинки QR-кода */
+.qr-image-wrapper {
+    width: 100%;
+    max-width: 280px;
+    margin-bottom: 40px;
+}
+
+.qr-image {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+/* Текстовая часть */
+.qr-text {
+    font-family: var(--font-body);
+    font-size: 18px;
+    line-height: 1.4;
+    color: var(--color-primary);
+    margin-bottom: 50px;
+}
+
+.qr-text p {
+    margin-bottom: 20px;
+}
+
+.qr-text p:last-child {
+    margin-bottom: 0;
+}
+
+/* Ссылка "на цокольном этаже Дворца" */
+.qr-link {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+
+/* Кнопка "Как пройти?" */
+.btn-qr-route {
+    width: 100%;
+    max-width: 340px;
+    margin-top: auto; /* Прижимает кнопку к низу, если экран большой */
+    margin-bottom: 20px;
+    /* Если у вас класс btn--primary уже задает цвет и размеры, 
+       эти стили нужны только для растягивания на всю ширину */
+    display: flex;
+    justify-content: center;
+    padding: 16px 24px;
+}
+
+/* Мобильный адаптив (для маленьких экранов) */
+@media (max-width: 400px) {
+    .qr-title {
+        font-size: 28px;
+        line-height: 34px;
+        margin-bottom: 30px;
+    }
+    .qr-text {
+        font-size: 16px;
+    }
+    .qr-image-wrapper {
+        max-width: 220px;
+    }
+}
+
+/* Прячем страницу до проверки */
+.hidden-page {
+    display: none;
+}

@@ -1,179 +1,308 @@
-/**
- * MAP: Логика интерактивной карты (Leaflet)
- * Подключается на: map.html (через main.js)
- * Что будет: инициализация Leaflet, подложка CartoDB/OSM,
- * границы карты (maxBounds), отрисовка маркеров из data.js,
- * обработка клика по маркеру и предварительное кэширование тайлов.
- */
-
-// Импортируем данные из data.js
+// js/map.js
 import { questData } from '../data/data.js';
+import { getProgress, saveProgress, resetProgress } from './storage.js';
 
-// ==========================================
-// ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
-// ==========================================
+const completedIds = getProgress(); // Теперь прогресс берется из памяти браузера
 
-/**
- * Функция отрисовки маркеров на карте
- * @param {Array} locations - массив объектов с данными о точках
- * @param {Object} mapInstance - экземпляр карты Leaflet
- */
 function renderMarkers(locations, mapInstance) {
-    locations.forEach((loc, index) => {
-        // Создаем HTML для маркера (кружок с номером)
-        const markerContent = `<div class="custom-marker">${index + 1}</div>`;
+    // Элементы окна ВОПРОСА
+    const questionModal = document.getElementById('questionModal');
+    const closeQuestionBtn = document.getElementById('closeQuestionBtn');
+    const questionLocationName = document.getElementById('questionLocationName');
+    const questionImage = document.getElementById('questionImage');
+    const questionText = document.getElementById('questionText');
+    const questionAnswers = document.getElementById('questionAnswers');
+    const submitAnswerBtn = document.getElementById('submitAnswerBtn');
 
-        // Создаем кастомную иконку Leaflet из нашего HTML
+    // Элементы окна РЕЗУЛЬТАТА
+    const resultModal = document.getElementById('resultModal');
+    const closeResultBtn = document.getElementById('closeResultBtn');
+    const closeResultBtnBottom = document.getElementById('closeResultBtnBottom');
+    const resultTitle = document.getElementById('resultTitle');
+    const resultQuestionText = document.getElementById('resultQuestionText');
+    const resultCorrectAnswer = document.getElementById('resultCorrectAnswer');
+    const resultFact = document.getElementById('resultFact');
+    const resultAnswerBlock = document.querySelector('.result-answer-block');
+
+    // Элементы окна ЗАВЕРШЕНИЯ
+    const finishModal = document.getElementById('finishModal');
+    const claimPrizeBtn = document.getElementById('claimPrizeBtn');
+    const resetQuestBtn = document.getElementById('sidebarResetBtn');
+
+    // --- ЗАКРЫТИЕ ОКОН ---
+    // Вопрос
+    if (closeQuestionBtn) closeQuestionBtn.addEventListener('click', () => questionModal.classList.add('hidden'));
+    if (questionModal) {
+        questionModal.addEventListener('click', (e) => {
+            if (e.target === questionModal) questionModal.classList.add('hidden');
+        });
+    }
+
+    // Вспомогательная функция для проверки завершения квеста
+    function checkQuestCompletion() {
+        // Если количество пройденных точек равно общему количеству локаций
+        if (completedIds.length === locations.length) {
+            finishModal.classList.remove('hidden');
+        }
+    }
+
+    // Результат
+    if (closeResultBtn) {
+        closeResultBtn.addEventListener('click', () => {
+            resultModal.classList.add('hidden');
+            checkQuestCompletion(); // Проверяем после закрытия
+        });
+    }
+    if (closeResultBtnBottom) {
+        closeResultBtnBottom.addEventListener('click', () => {
+            resultModal.classList.add('hidden');
+            checkQuestCompletion(); // Проверяем после закрытия
+        });
+    }
+    if (resultModal) {
+        resultModal.addEventListener('click', (e) => {
+            if (e.target === resultModal) {
+                resultModal.classList.add('hidden');
+                checkQuestCompletion(); // Проверяем после закрытия
+            }
+        });
+    }
+
+    // Кнопка "Забрать награду" (перенаправляем на qr.html)
+    if (claimPrizeBtn) {
+        claimPrizeBtn.addEventListener('click', () => {
+            window.location.href = 'qr.html';
+        });
+    }
+
+        // Кнопка "Пройти квест заново" (СБРОС)
+    if (resetQuestBtn) {
+        resetQuestBtn.addEventListener('click', () => {
+            // 1. Очищаем LocalStorage
+            resetProgress();
+            // 2. Перезагружаем страницу, чтобы карта отрисовалась с нуля (без галочек)
+            window.location.reload();
+        });
+    }
+
+    // --- ОТРИСОВКА МАРКЕРОВ ---
+    locations.forEach((loc, index) => {
+        // ... (Тут остается ваш код создания маркеров) ...
+        const isCompleted = completedIds.includes(loc.id);
+        const iconContent = isCompleted ? '✓' : (index + 1);
+        const statusClass = isCompleted ? 'completed' : 'pending';
+
+        const markerContent = `
+            <div class="custom-marker-wrapper">
+                <div class="marker-circle ${statusClass}">${iconContent}</div>
+                <div class="marker-label">${loc.name}</div>
+            </div>
+        `;
+
         const customIcon = L.divIcon({
-            className: '', // Убираем стандартные классы Leaflet, чтобы не мешали нашим стилям
+            className: '', 
             html: markerContent,
-            iconSize: [40, 40], // Размер маркера
-            iconAnchor: [20, 20] // Точка привязки (центр маркера к координатам)
+            iconSize: [80, 60], 
+            iconAnchor: [40, 18] 
         });
 
-        // ВАЖНО: координаты в data.js лежат объектом {lat, lng}, а не массивом
-        // Добавляем маркер на карту
         const marker = L.marker([loc.coordinates.lat, loc.coordinates.lng], { 
             icon: customIcon 
         }).addTo(mapInstance);
 
-        // Вешаем обработчик клика (пока просто выводим в консоль)
+        // КЛИК ПО МАРКЕРУ
         marker.on('click', () => {
-            console.log(`Клик по точке: ${loc.name} (ID: ${loc.id})`);
-            // Здесь позже будет вызов функции открытия оверлея с вопросом
+            if (isCompleted) return;
+
+            const markerRef = marker; 
+
+            questionLocationName.textContent = `Вопрос ${index + 1} — ${loc.name}`;
+            questionImage.src = loc.image || 'assets/placeholder.jpg';
+            questionText.textContent = loc.question;
+            
+            questionAnswers.innerHTML = ''; 
+            loc.answers.forEach((answer) => {
+                const label = document.createElement('label');
+                label.className = 'answer-label';
+                label.innerHTML = `
+                    <input type="radio" name="answer" value="${answer}" class="answer-input">
+                    <span class="answer-text">${answer}</span>
+                    <span class="answer-custom-radio"></span>
+                `;
+                questionAnswers.appendChild(label);
+            });
+
+            questionModal.classList.remove('hidden');
+
+            submitAnswerBtn.onclick = () => {
+                const selectedRadio = document.querySelector('input[name="answer"]:checked');
+                
+                if (!selectedRadio) {
+                    alert("Пожалуйста, выберите вариант ответа.");
+                    return;
+                }
+
+                const selectedAnswer = selectedRadio.value;
+                const isCorrect = (selectedAnswer === loc.correctAnswer);
+
+                resultTitle.textContent = `Вопрос ${index + 1}`;
+                resultQuestionText.textContent = loc.question;
+                resultCorrectAnswer.textContent = loc.correctAnswer;
+                resultFact.textContent = loc.fact;
+
+                if (isCorrect) {
+                    resultAnswerBlock.classList.add('correct');
+                } else {
+                    resultAnswerBlock.classList.remove('correct');
+                }
+
+                questionModal.classList.add('hidden');
+                resultModal.classList.remove('hidden');
+
+                // Сохраняем прогресс
+                if (!completedIds.includes(loc.id)) {
+                    completedIds.push(loc.id);
+
+                    saveProgress(loc.id); // Сохраняем в LocalStorage!
+                    
+                    const newIcon = L.divIcon({
+                        className: '', 
+                        html: `
+                            <div class="custom-marker-wrapper">
+                                <div class="marker-circle completed">✓</div>
+                                <div class="marker-label">${loc.name}</div>
+                            </div>
+                        `,
+                        iconSize: [80, 60], 
+                        iconAnchor: [40, 18] 
+                    });
+                    markerRef.setIcon(newIcon);
+                }
+            };
         });
     });
 }
 
-/**
- * Функция предварительного кэширования тайлов карты.
- * Скачивает все кусочки карты для заданной области и уровней зума,
- * чтобы они работали без интернета.
- */
-async function precacheMapTiles(bounds) {
-    const cacheName = 'kuskovo-tiles-v1';
-    const cache = await caches.open(cacheName);
-    
-    // Уровни зума, которые мы хотим закэшировать (15 - общий вид, 17 - детали)
-    const zoomLevels = [15, 16, 17]; 
-    const tileUrlTemplate = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
-    const subdomains = ['a', 'b', 'c']; // У CartoDB три поддомена для баланса нагрузки
-
-    let tilesCached = 0;
-
-    // Вспомогательные функции для перевода координат в номера тайлов (алгоритм XYZ)
-    function lngToTileX(lng, z) { 
-        return Math.floor((lng + 180) / 360 * Math.pow(2, z)); 
-    }
-    
-    function latToTileY(lat, z) { 
-        const latRad = lat * Math.PI / 180;
-        return Math.floor((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2 * Math.pow(2, z)); 
-    }
-
-    for (const z of zoomLevels) {
-        // Вычисляем границы тайлов для текущего зума
-        const minX = lngToTileX(bounds.getWest(), z);
-        const maxX = lngToTileX(bounds.getEast(), z);
-        const minY = latToTileY(bounds.getNorth(), z); // North дает минимальный Y
-        const maxY = latToTileY(bounds.getSouth(), z);  // South дает максимальный Y
-
-        // Перебираем все тайлы в этом прямоугольнике
-        for (let x = minX; x <= maxX; x++) {
-            for (let y = minY; y <= maxY; y++) {
-                for (const s of subdomains) {
-                    // Формируем точный URL тайла
-                    const url = tileUrlTemplate
-                        .replace('{s}', s)
-                        .replace('{z}', z)
-                        .replace('{x}', x)
-                        .replace('{y}', y)
-                        .replace('{r}', '');
-                    
-                    // Проверяем, есть ли тайл уже в кэше, чтобы не скачивать дважды
-                    if (!await caches.match(url)) {
-                        try {
-                            const response = await fetch(url);
-                            await cache.put(url, response);
-                            tilesCached++;
-                        } catch (err) {
-                            // Игнорируем ошибки кэширования отдельных тайлов, чтобы не ломать весь процесс
-                            console.warn(`Не удалось закэшировать тайл ${url}:`, err);
-                        }
-                    }
-                }
-            }
-        }
-    }
-    console.log(`✅ Офлайн-режим готов! Закэшировано тайлов: ${tilesCached}`);
-}
-
-
-// ==========================================
-// 🚀 ГЛАВНАЯ ТОЧКА ВХОДА (ЭКСПОРТ)
-// ==========================================
-
-/**
- * Инициализирует карту. Должна вызываться из main.js 
- * после загрузки DOM и только на странице map.html
- */
 export function initMap() {
-    // 1. Инициализация карты и подложки
-    // zoomControl: false — отключаем стандартные кнопки +/-, чтобы добавить их в удобное место (или использовать свои из HTML)
     const map = L.map('map', {
         zoomControl: false,
-        attributionControl: false // Скрываем надпись об авторстве внизу карты
-    }).setView([55.734088, 37.811395], 17); // Центр усадьбы Кусково и начальный уровень зума
+        attributionControl: false
+    }).setView([55.734088, 37.811395], 16); 
 
-    
-    
-    // Добавляем подложку (тайлы) от OpenStreetmap (светлая тема, не перегружает интерфейс)
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors',
-        maxZoom: 19,   
-        minZoom: 14 // Не даем пользователю отдалить карту слишком сильно
+        maxZoom: 19,
+        minZoom: 14
     }).addTo(map);
 
-    // Оживляем кастомные кнопки зума из HTML, который прислали дизайнеры
     const zoomInBtn = document.getElementById('zoomIn');
     const zoomOutBtn = document.getElementById('zoomOut');
     if (zoomInBtn) zoomInBtn.addEventListener('click', () => map.zoomIn());
     if (zoomOutBtn) zoomOutBtn.addEventListener('click', () => map.zoomOut());
 
-    // 2. Ограничение границ парка
-    // Задаем прямоугольник, в который вписан парк Кусково
-    // [Юго-Западный угол] и [Северо-Восточный угол]
-    const kuskovoBounds = L.latLngBounds(
-        [55.746077, 37.769581], 
-        [55.724439, 37.827809]  
-    );
-
-    // Применяем жесткие границы к карте
+    const kuskovoBounds = L.latLngBounds([55.746077, 37.769581], [55.724439, 37.827809]);
     map.setMaxBounds(kuskovoBounds);
 
-    // Делаем границы "вязкими": если пользователь тянет карту за край, 
-    // она будет плавно отскакивать обратно
-    map.on('drag', function() {
-        map.panInsideBounds(kuskovoBounds, { animate: true });
-    });
-
-    // 3. Отрисовка маркеров (передаем данные и экземпляр карты)
     renderMarkers(questData.locations, map);
 
-    // 4. Оживляем кнопку "Показать" прогресса
-    // Пока просто лог, так как оверлея еще нет в HTML
+    // === ЛОГИКА МОДАЛЬНОГО ОКНА ===
     const showProgressBtn = document.getElementById('showProgressBtn');
-    if (showProgressBtn) {
-        showProgressBtn.addEventListener('click', () => {
-            console.log('📌 Кнопка "Показать прогресс" нажата. (Ждем разметку оверлея от дизайнеров)');
-            // Позже здесь будет: document.getElementById('modal-progress').classList.remove('hidden');
+    const routeModal = document.getElementById('routeModal');
+    const closeRouteBtn = document.getElementById('closeRouteBtn');
+    const routeList = document.getElementById('routeList');
+    const progressDotsContainer = document.getElementById('progressDots');
+
+    if (!routeList || !routeModal) {
+        console.warn("Внимание: routeList или routeModal не найдены в HTML!");
+    }
+
+    if (progressDotsContainer) {
+        progressDotsContainer.innerHTML = ''; 
+        questData.locations.forEach(loc => {
+            const dot = document.createElement('span');
+            dot.className = `map-progress__dot ${completedIds.includes(loc.id) ? 'map-progress__dot--active' : ''}`;
+            progressDotsContainer.appendChild(dot);
         });
     }
 
-    // 5. Запуск кэширования при загрузке карты
-    // (В будущем можно вызывать только при первом посещении сайта)
-    precacheMapTiles(kuskovoBounds);
+    // ВАЖНО: Проверяем, что кнопка и список существуют, прежде чем вешать клик
+    if (showProgressBtn && routeModal && routeList) {
+        showProgressBtn.addEventListener('click', () => {
+            console.log("Кнопка Показать нажата!");
+            routeList.innerHTML = '';
+
+            const completed = questData.locations.filter(l => completedIds.includes(l.id));
+            const pending = questData.locations.filter(l => !completedIds.includes(l.id));
+
+            if (completed.length > 0) {
+                routeList.innerHTML += `<div class="route-group-title">Пройдено</div>`;
+                completed.forEach(loc => {
+                    routeList.innerHTML += `
+                        <div class="route-item">
+                            <div class="route-dot completed"></div>
+                            <div class="route-name">${loc.name}</div>
+                        </div>
+                    `;
+                });
+            }
+
+            if (pending.length > 0) {
+                routeList.innerHTML += `<div class="route-group-title" style="margin-top: 20px;">Осталось пройти</div>`;
+                pending.forEach(loc => {
+                    routeList.innerHTML += `
+                        <div class="route-item">
+                            <div class="route-dot"></div>
+                            <div class="route-name">${loc.name}</div>
+                        </div>
+                    `;
+                });
+            }
+
+            routeModal.classList.remove('hidden');
+        });
+    } else {
+        console.error("ОШИБКА: Элементы модального окна не найдены в HTML при загрузке!");
+    }
+
+    if (closeRouteBtn && routeModal) {
+        closeRouteBtn.addEventListener('click', () => {
+            routeModal.classList.add('hidden');
+        });
+    }
+
+    // ==========================================
+    // ЛОГИКА ЗАВЕРШЕНИЯ КВЕСТА (ПРИЗ)
+    // ==========================================
     
-    // Возвращаем экземпляр карты, если вдруг main.js захочет с ним что-то сделать
-    return map; 
+    // Проверяем, пройден ли квест
+    const isQuestFinished = (completedIds.length === questData.locations.length);
+    
+    const prizePanel = document.getElementById('prizePanel');
+    const progressPanel = document.getElementById('progressPanel');
+
+    if (isQuestFinished) {
+        // 1. Скрываем старую панель
+        if (progressPanel) progressPanel.style.display = 'none';
+        // 2. Показываем панель с QR-кодом
+        if (prizePanel) prizePanel.style.display = 'block';
+
+        // 3. Добавляем маркер "Сувенирная лавка" (координаты можно подогнать)
+        const shopCoords = { lat: 55.7345, lng: 37.8115 }; // Примерные координаты (в центре)
+        
+        const shopIcon = L.divIcon({
+            className: '', 
+            html: `
+                <div class="custom-marker-wrapper">
+                    <div class="marker-circle" style="border-color: #423735; color: #423735;">1</div>
+                    <div class="marker-label">Сувенирная лавка</div>
+                </div>
+            `,
+            iconSize: [80, 60], 
+            iconAnchor: [40, 18] 
+        });
+
+        // Ставим маркер, но НЕ ВЕШАЕМ на него клик (onclick)
+        L.marker([shopCoords.lat, shopCoords.lng], { icon: shopIcon }).addTo(map);
+    }
+
+    return map;
 }

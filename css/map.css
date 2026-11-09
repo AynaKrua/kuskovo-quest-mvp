@@ -264,3 +264,89 @@
 }
 
 .leaflet-popup-tip { background: var(--color-bg); }
+
+/* ===== КАСТОМНЫЕ МАРКЕРЫ ===== */
+.custom-marker-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.marker-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 18px;
+    font-weight: bold;
+    background-color: #F6F3F2; /* Светлый фон */
+    border: 2px solid #423735; /* Темная обводка */
+    color: #423735;
+}
+
+/* Пройденная точка */
+.marker-circle.completed {
+    background-color: #9CDE82; /* Зеленый из макета */
+    border-color: #4A8B35;
+    color: #2C5C1C;
+}
+
+/* Непройденная точка (с цифрой) */
+.marker-circle.pending {
+    border-color: #423735;
+    color: #423735;
+}
+
+.marker-label {
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #423735;
+    text-shadow: 0 1px 3px rgba(255,255,255,0.8); /* Читаемость на фоне карты */
+    white-space: nowrap;
+}
+
+/* ===== ТОЧКИ В НИЖНЕЙ ПАНЕЛИ ===== */
+.map-progress__dot {
+    background-color: #A69692; /* Непройденная */
+}
+.map-progress__dot--active {
+    background-color: #F6F3F2; /* Пройденная (светлая) */
+}
+
+/* ===== КНОПКА НАГРАДЫ НА КАРТЕ ===== */
+.prize-panel {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #423735;
+    color: #fff;
+    padding: 16px 24px;
+    border-radius: 16px;
+    z-index: 1000;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    font-family: var(--font-body);
+    font-size: 16px;
+    cursor: pointer;
+    display: none; /* По умолчанию скрыта */
+}
+
+.prize-panel__link {
+    display: block;
+    margin-top: 8px;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+}
+
+.prize-panel__link:hover {
+    opacity: 0.8;
+}

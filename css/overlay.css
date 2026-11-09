@@ -2,3 +2,344 @@
    OVERLAY: Модальное окно с вопросами викторины
    Подключается на: map.html (поверх карты)
    ============================================ */
+/* ===== МОДАЛЬНОЕ ОКНО МАРШРУТА ===== */
+
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 3000;
+    opacity: 1;
+    transition: opacity 0.3s ease;
+}
+
+.modal-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.modal-content {
+    background: #F6F3F2; /* Цвет из макета */
+    width: 90%;
+    max-width: 380px;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    position: relative;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.modal-title {
+    font-size: 16px;
+    color: #423735;
+    margin: 0;
+    font-weight: 500;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: #423735;
+    cursor: pointer;
+    padding: 0;
+}
+
+/* Список маршрута */
+.route-list {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+}
+
+.route-group-title {
+    font-size: 18px;
+    font-weight: bold;
+    color: #423735;
+    margin: 15px 0 10px 0;
+}
+
+.route-item {
+    display: flex;
+    align-items: center;
+    position: relative;
+    padding: 8px 0;
+}
+
+/* Вертикальная линия */
+.route-item::before {
+    content: '';
+    position: absolute;
+    left: 7px; /* Центр точки */
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background-color: #423735;
+    z-index: 1;
+}
+/* Убираем линию у первого и последнего элемента в группе */
+.route-item:first-child::before { top: 50%; }
+.route-item:last-child::before { bottom: 50%; }
+
+/* Убираем линию между группами "Пройдено" и "Осталось" */
+.route-item.divider::before { display: none; }
+
+.route-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background-color: #A69692; /* Непройденная */
+    margin-right: 15px;
+    z-index: 2; /* Поверх линии */
+    flex-shrink: 0;
+}
+
+.route-dot.completed {
+    background-color: #423735; /* Пройденная */
+}
+
+.route-name {
+    font-size: 16px;
+    color: #423735;
+    text-decoration: underline;
+    text-decoration-color: rgba(66, 55, 53, 0.5);
+    text-underline-offset: 3px;
+}
+
+.modal-footer {
+    text-align: center;
+    font-size: 13px;
+    color: #8a7b76;
+    margin: 0;
+}
+
+.modal-overlay.hidden {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    visibility: hidden !important; /* Самое надежное скрытие */
+}
+
+.modal-overlay {
+    /* ... ваши стили ... */
+    visibility: visible;
+}
+
+/* ===== ОКНО ВОПРОСА ===== */
+.question-content {
+    max-width: 400px;
+}
+
+.question-image {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 16px;
+}
+
+.question-text {
+    font-size: 20px;
+    font-weight: 600;
+    color: #423735;
+    margin: 0 0 20px 0;
+}
+
+.question-answers {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.answer-label {
+    font-family: var(--font-body);
+    display: flex;
+    line-height: 24px;
+    align-items: center;
+    justify-content: space-between; /* Текст прижат влево, кружок вправо */
+    cursor: pointer;
+    font-size: 20px;
+    color: var(--color-primary);
+    padding: 12px 0; /* Чуть больше отступа для красоты */
+}
+
+/* Скрытый инпут */
+.answer-input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+}
+
+/* Стили кружочка */
+.answer-custom-radio {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid #423735;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+    margin-left: 16px; /* Отступ слева от текста, чтобы не прилипал */
+}
+
+/* Внутренний кружок */
+.answer-custom-radio::after {
+    content: '';
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: #423735;
+    transform: scale(0); 
+    transition: transform 0.2s ease;
+}
+
+/* При выборе закрашиваем */
+.answer-input:checked ~ .answer-custom-radio::after {
+    transform: scale(1);
+}
+
+/* Кнопка "Ответить" (как в макете - темная на всю ширину) */
+.btn-submit {
+    width: 100%;
+    background-color: #423735;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-submit:hover {
+    background-color: #5a4b48;
+}
+
+/* ===== ОКНО РЕЗУЛЬТАТА ===== */
+.result-content {
+    max-width: 400px;
+}
+
+.result-answer-block {
+    margin: 20px 0 30px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 18px;
+}
+
+/* По умолчанию (и для неправильного) - красный */
+.result-label, 
+.result-value {
+    color: #C62828; /* Красный цвет */
+    font-family: var(--font-body);
+}
+
+/* Класс для правильного ответа - зеленый */
+.result-answer-block.correct .result-label,
+.result-answer-block.correct .result-value {
+    color: #2E7D32; /* Зеленый цвет */
+}
+
+.result-value {
+    font-weight: 500;
+}
+
+.result-fact-block {
+    margin-bottom: 24px;
+}
+
+.fact-title {
+    font-family: var(--font-heading);
+    font-size: 18px;
+    color: var(--color-primary);
+    margin-bottom: 8px;
+}
+
+.fact-text {
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--color-primary);
+}
+
+/* ===== ОКНО ЗАВЕРШЕНИЯ КВЕСТА ===== */
+.finish-content {
+    max-width: 400px;
+    text-align: center;
+    padding: 40px 30px;
+}
+
+.finish-title {
+    font-family: var(--font-heading);
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--color-primary);
+    margin-bottom: 16px;
+    letter-spacing: 1px;
+}
+
+.finish-subtitle {
+    font-family: var(--font-body);
+    font-size: 18px;
+    line-height: 1.4;
+    color: var(--color-primary);
+    margin-bottom: 40px;
+}
+
+.finish-gifts {
+    text-align: left;
+    margin-bottom: 40px;
+    padding: 0 10px;
+}
+
+.gifts-title {
+    font-family: var(--font-heading);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-primary);
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.gifts-list {
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--color-primary);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.gifts-list li {
+    position: relative;
+    padding-left: 24px;
+}
+
+/* Кастомный маркер списка (жирная точка) */
+.gifts-list li::before {
+    content: '•';
+    position: absolute;
+    left: 0;
+    top: -2px;
+    font-size: 20px;
+    color: var(--color-primary);
+}
+
+#claimPrizeBtn {
+    /* Наследует стили .btn-submit, просто на всякий случай */
+    margin-top: 10px;
+}

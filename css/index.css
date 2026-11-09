@@ -87,6 +87,7 @@
   line-height: 24px;
   text-align: center;
   color: var(--color-primary);
+  font-weight: 300;
 }
 
 .content__actions {

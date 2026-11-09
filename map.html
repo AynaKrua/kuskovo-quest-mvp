@@ -11,21 +11,19 @@
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/sidebar.css">
   <link rel="stylesheet" href="css/map.css">
+  <link rel="stylesheet" href="css/overlay.css"> <!-- ДОБАВЛЕНО -->
 </head>
 <body>
 
   <div class="app-container">
 
-    <!-- Шапка внутри контейнера, как на index.html -->
+    <!-- Шапка -->
     <header class="header header--fixed">
       <a href="index.html" class="logo" aria-label="Кусково — на главную">
         <span class="logo__text">КУСКОВО</span>
       </a>
-
       <button class="menu-btn" id="burgerBtn" type="button" aria-label="Открыть меню">
-        <span></span>
-        <span></span>
-        <span></span>
+        <span></span><span></span><span></span>
       </button>
     </header>
 
@@ -43,20 +41,104 @@
     </div>
 
     <!-- Панель прогресса -->
-    <div class="map-progress">
+    <div class="map-progress" id="progressPanel">
       <div class="map-progress__panel">
         <span class="map-progress__text">Пройденные точки</span>
-        <div class="map-progress__dots">
-          <span class="map-progress__dot map-progress__dot--active"></span>
-          <span class="map-progress__dot map-progress__dot--active"></span>
-          <span class="map-progress__dot"></span>
-          <span class="map-progress__dot"></span>
-          <span class="map-progress__dot"></span>
+        <div class="map-progress__dots" id="progressDots">
+          <!-- Сюда JS будет вставлять точки -->
         </div>
         <button class="map-progress__show-btn" id="showProgressBtn" type="button">Показать</button>
       </div>
     </div>
 
+    <!-- НОВАЯ ПАНЕЛЬ НАГРАДЫ (по умолчанию скрыта) -->
+    <div class="prize-panel" id="prizePanel">
+      <div>Вам доступен приз!</div>
+      <a href="qr.html" class="prize-panel__link">QR-код</a>
+    </div>
+
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: МАРШРУТ -->
+  <div class="modal-overlay hidden" id="routeModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title">Подробный маршрут</h2>
+        <button class="modal-close" id="closeRouteBtn" aria-label="Закрыть">✕</button>
+      </div>
+      
+      <div class="route-list" id="routeList">
+        <!-- Сюда JS будет генерировать список -->
+      </div>
+
+      <p class="modal-footer">Точки можно проходить в произвольном порядке</p>
+    </div>
+  </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: ВОПРОС -->
+  <div class="modal-overlay hidden" id="questionModal">
+    <div class="modal-content question-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="questionLocationName">Вопрос 1</h2>
+        <button class="modal-close" id="closeQuestionBtn" aria-label="Закрыть">✕</button>
+      </div>
+      
+      <!-- Картинка локации -->
+      <img class="question-image" id="questionImage" src="" alt="вместо текста будет фотка">
+      
+      <!-- Текст вопроса -->
+      <h3 class="question-text" id="questionText">Текст вопроса</h3>
+
+      <!-- Варианты ответов (генерируются через JS) -->
+      <div class="question-answers" id="questionAnswers">
+        <!-- Сюда JS вставит радиокнопки -->
+      </div>
+
+      <button class="btn-submit" id="submitAnswerBtn">Ответить</button>
+    </div>
+  </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: РЕЗУЛЬТАТ ОТВЕТА -->
+  <div class="modal-overlay hidden" id="resultModal">
+    <div class="modal-content result-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="resultTitle">Вопрос 1</h2>
+        <button class="modal-close" id="closeResultBtn" aria-label="Закрыть">✕</button>
+      </div>
+      
+      <h3 class="question-text" id="resultQuestionText">Текст вопроса</h3>
+
+      <div class="result-answer-block">
+        <span class="result-label">Правильный ответ:</span>
+        <span class="result-value" id="resultCorrectAnswer">Ответ</span>
+      </div>
+
+      <div class="result-fact-block">
+        <h4 class="fact-title">Интересный факт!</h4>
+        <p class="fact-text" id="resultFact">Текст факта</p>
+      </div>
+
+      <button class="btn-submit" id="closeResultBtnBottom">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: КВЕСТ ЗАВЕРШЕН -->
+  <div class="modal-overlay hidden" id="finishModal">
+    <div class="modal-content finish-content">
+      <h2 class="finish-title">ПОЗДРАВЛЯЕМ!</h2>
+      <p class="finish-subtitle">Вы завершили<br>прохождение квеста!</p>
+
+      <div class="finish-gifts">
+        <h4 class="gifts-title">Вам доступен подарок</h4>
+        <ul class="gifts-list">
+          <li>Бесплатная открытка</li>
+          <li>Промокод 5% на всю сувенирную продукцию</li>
+        </ul>
+      </div>
+
+      <button class="btn-submit" id="claimPrizeBtn">Забрать награду</button>
+
+    </div>
   </div>
 
   <!-- Sidebar -->
@@ -70,20 +152,19 @@
         <span class="sidebar__dept-name">Департамент<br>культуры города Москвы</span>
       </div>
     </div>
-
-    <div class="sidebar__brand">
-      <h1 class="sidebar__title">КУСКОВО</h1>
-    </div>
-
+    <div class="sidebar__brand"><h1 class="sidebar__title">КУСКОВО</h1></div>
     <nav class="sidebar__nav">
       <ul class="sidebar__menu">
         <li class="sidebar__item"><a href="map.html" class="sidebar__link">Карта</a></li>
-        <li class="sidebar__item"><a href="#" class="sidebar__link">Промокоды</a></li>
+        <li class="sidebar__item"><a href="qr.html" class="sidebar__link">Промокоды</a></li>
         <li class="sidebar__item"><a href="about.html" class="sidebar__link">О проекте</a></li>
         <li class="sidebar__item"><a href="contact.html" class="sidebar__link">Контакты</a></li>
       </ul>
     </nav>
-
+        <!-- НОВАЯ КНОПКА СБРОСА -->
+    <button id="sidebarResetBtn" style="margin: 20px auto; display: block; background: none; color: #A69692; border: 1px dashed #A69692; padding: 10px; border-radius: 8px; cursor: pointer; font-size: 14px; width: 80%;">
+        Сбросить прогресс
+    </button>
     <div class="sidebar__footer">
       <a href="tel:+78005553535" class="sidebar__phone">+7 800 555 35 35</a>
       <a href="mailto:info@kuskovo.ru" class="sidebar__contact-btn">
