@@ -78,10 +78,11 @@ async function precacheMapTiles(bounds) {
     const cacheName = 'kuskovo-tiles-v1';
     const cache = await caches.open(cacheName);
     
-    // Уровни зума, которые мы хотим закэшировать (15 - общий вид, 17 - детали)
-    const zoomLevels = [15, 16, 17]; 
+    // Уровни зума, которые мы хотим закэшировать (16 - детали, 17 - крупные детали)
+    const zoomLevels = [16, 17]; 
+    // Обновленный URL для OpenStreetMap
     const tileUrlTemplate = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
-    const subdomains = ['a', 'b', 'c']; // У CartoDB три поддомена для баланса нагрузки
+    const subdomains = ['a', 'b', 'c']; // У OSM тоже есть 3 поддомена для балансировки
 
     let tilesCached = 0;
 
@@ -111,8 +112,7 @@ async function precacheMapTiles(bounds) {
                         .replace('{s}', s)
                         .replace('{z}', z)
                         .replace('{x}', x)
-                        .replace('{y}', y)
-                        .replace('{r}', '');
+                        .replace('{y}', y);
                     
                     // Проверяем, есть ли тайл уже в кэше, чтобы не скачивать дважды
                     if (!await caches.match(url)) {
@@ -129,7 +129,7 @@ async function precacheMapTiles(bounds) {
             }
         }
     }
-    console.log(`✅ Офлайн-режим готов! Закэшировано тайлов: ${tilesCached}`);
+    console.log(`✅ Офлайн-режим готов! Закэшировано тайлов OSM: ${tilesCached}`);
 }
 
 
