@@ -20,6 +20,7 @@
   --color-primary: #423735;      /* Основной текст и кнопки */
   --color-accent: #EEC49F;       /* Акцентный цвет (декор) */
   --color-white: #FFFFFF;        /* Белый */
+  --color-inactive-light: #D3C4C1; /* Для маркера */
   --color-overlay: rgba(66, 55, 53, 0.67); /* Полупрозрачная плашка */
   
   /* Шрифты */

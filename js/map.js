@@ -20,8 +20,32 @@ import { questData } from '../data/data.js';
  */
 function renderMarkers(locations, mapInstance) {
     locations.forEach((loc, index) => {
+
+        //const isDone = (index === 0); // TODO: убрать после теста маркера
+        //const isDone = checkIfLocationIsDone(loc.id); // из storage.js
         // Создаем HTML для маркера (кружок с номером)
-        const markerContent = `<div class="custom-marker">${index + 1}</div>`;
+        // Выбираем разметку в зависимости от статуса точки
+        const markerContent = loc.isDone 
+            ? `
+                <div class="map-marker map-marker--completed">
+                    <div class="map-marker__outer">
+                        <div class="map-marker__inner">
+                            <div class="map-marker__check"></div>
+                        </div>
+                    </div>
+                    
+                </div>
+            `
+            : `
+                <div class="map-marker map-marker--pending">
+                    <div class="map-marker__outer">
+                        <div class="map-marker__inner">
+                            ${index + 1}
+                        </div>
+                    </div>
+                    
+                </div>
+            `;
 
         // Создаем кастомную иконку Leaflet из нашего HTML
         const customIcon = L.divIcon({
