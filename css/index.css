@@ -4,6 +4,7 @@
    ============================================ */
 
 /* ---------- 🖼️ Баннер (хиро) ---------- */
+
 .hero {
   position: relative;
   display: flex;
@@ -94,6 +95,13 @@
   flex-direction: column;
   gap: var(--space-md);
   width: 100%;
+}
+
+.btn {
+  display: inline-flex;
+  min-height: 72px;          /* задайте нужную итоговую высоту */
+  min-width: 220px;          /* задайте нужную итоговую ширину */
+  box-shadow: var(--shadow-sm);
 }
 
 /* ---------- Мобильный адаптив ---------- */
