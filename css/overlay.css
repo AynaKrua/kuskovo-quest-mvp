@@ -347,3 +347,115 @@
     overflow-y: auto; /* Внутренний скролл, если все не влезает */
   }
 }
+
+/* =========================================
+   ОВЕРЛЕЙ РЕЗУЛЬТАТА (ПРАВИЛЬНО / НЕПРАВИЛЬНО)
+   ========================================= */
+
+/* Обертка для контента, чтобы задать боковые отступы 29px */
+.result-content {
+  padding: 0 29px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px; /* Общий отступ между блоками */
+}
+
+/* Заголовок вопроса */
+.result-question {
+  margin-top: 18px;
+  font-family: 'Montserrat Alternates', sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 40px;
+  color: #423735;
+}
+
+/* Блок с правильным ответом */
+.result-answer-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.result-answer-label {
+  font-family: 'Lato', sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 19px;
+}
+
+.result-answer-text {
+  font-family: 'Lato', sans-serif;
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 24px;
+}
+
+/* Блок с фактом */
+.result-fact-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 8px;
+  padding-bottom: 29px;
+}
+
+.result-fact-title {
+  font-family: 'Montserrat Alternates', sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 24px;
+  color: #423735;
+}
+
+.result-fact-text {
+  font-family: 'Lato', sans-serif;
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 24px;
+  color: #423735;
+}
+
+/* =========================================
+   ЦВЕТОВЫЕ МОДИФИКАТОРЫ (Успех / Ошибка)
+   ========================================= */
+
+/* Правильный ответ (Зеленый) */
+.result-sheet--success .result-answer-label,
+.result-sheet--success .result-answer-text {
+  color: #3D5E34;
+}
+
+/* Неправильный ответ (Красный) */
+.result-sheet--error .result-answer-label,
+.result-sheet--error .result-answer-text {
+  color: #B45A4A;
+}
+
+/* =========================================
+   ШАГИ КВИЗА (плавная трансформация)
+   ========================================= */
+
+.quiz-step {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  transition: opacity 0.25s ease;
+}
+
+.quiz-step--hidden {
+  display: none;
+}
+
+.quiz-step.is-fading-out {
+  opacity: 0;
+}
+
+.quiz-step.is-fading-in {
+  opacity: 0;
+  animation: quizStepFadeIn 0.3s ease forwards;
+}
+
+@keyframes quizStepFadeIn {
+  to { opacity: 1; }
+}

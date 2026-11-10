@@ -60,42 +60,60 @@
 
   </div>
 
-  <!-- ОВЕРЛЕЙ С ВОПРОСОМ HTML -->
-  <div class="bottom-sheet" id="quiz-overlay">
-    <div class="bottom-sheet__backdrop" onclick="closeOverlay('quiz-overlay')"></div>
-   
-    <div class="bottom-sheet__content quiz-sheet">
-     
-      <!-- Шапка -->
+  <!-- ОВЕРЛЕЙ С ВОПРОСОМ И ОТВЕТОМ HTML -->
+ <div class="bottom-sheet" id="quiz-overlay">
+  <div class="bottom-sheet__backdrop" onclick="window.closeQuizOverlay()"></div>
+  
+  <div class="bottom-sheet__content quiz-sheet" id="quiz-panel">
+    
+    <!-- ШАГ 1: Вопрос -->
+    <div class="quiz-step" id="quiz-step-question">
       <div class="overlay-header">
         <span class="overlay-title" id="quiz-header-title">Вопрос 1</span>
-        <button class="overlay-close" onclick="closeOverlay('quiz-overlay')" aria-label="Закрыть">
+        <button class="overlay-close" onclick="window.closeQuizOverlay()" aria-label="Закрыть">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#423735" stroke-width="2" stroke-linecap="round">
             <path d="M18 6L6 18M6 6l12 12"/>
           </svg>
         </button>
       </div>
-
-      <!-- Картинка -->
       <div class="quiz-image-container">
         <img id="quiz-image" src="" alt="Изображение к вопросу">
       </div>
-
-      <!-- Текст вопроса -->
       <h3 class="quiz-question" id="quiz-question-text">Текст вопроса</h3>
-
-      <!-- Варианты ответов (заполняются через JS) -->
-      <div class="quiz-options" id="quiz-options-container">
-        <!-- Сюда JS вставит label с input[type="radio"] -->
-      </div>
-
-      <!-- Кнопка Ответить -->
+      <div class="quiz-options" id="quiz-options-container"></div>
       <div class="quiz-footer">
-        <button class="quiz-submit-btn" id="quiz-submit-btn" onclick="submitQuizAnswer()">Ответить</button>
+        <button class="quiz-submit-btn" onclick="window.submitQuizAnswer()">Ответить</button>
       </div>
-
     </div>
+
+    <!-- ШАГ 2: Результат -->
+    <div class="quiz-step" id="quiz-step-result" style="display: none;">
+      <div class="overlay-header">
+        <span class="overlay-title" id="result-header-title">Вопрос 1</span>
+        <button class="overlay-close" onclick="window.closeQuizOverlay()" aria-label="Закрыть">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#423735" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="result-content">
+        <h3 class="result-question" id="result-question-text">Текст вопроса</h3>
+        <div class="result-answer-block">
+          <span class="result-answer-label">Правильный ответ:</span>
+          <span class="result-answer-text" id="result-answer-text">Вариант</span>
+        </div>
+        <div class="result-fact-block">
+          <span class="result-fact-title">Интересный факт!</span>
+          <span class="result-fact-text" id="result-fact-text">Текст факта</span>
+        </div>
+      </div>
+      <div class="quiz-footer">
+        <button class="quiz-submit-btn" onclick="window.closeQuizOverlay()">Закрыть</button>
+      </div>
+    </div>
+
   </div>
+</div>
 
   <!-- SIDEBAR.HTML - БОКОВОЕ МЕНЮ (СПРАВА) -->
   <!-- Вставлять в конец <body> на каждой странице -->
@@ -156,5 +174,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script type="module" src="/js/main.js"></script>
 
+
+  
 </body>
 </html>
