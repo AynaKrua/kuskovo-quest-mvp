@@ -4,30 +4,36 @@
    ============================================ */
 
 /* --------------------------------------------
+   0. БЛОКИРОВКА СКРОЛЛА (добавили)
+   -------------------------------------------- */
+html, body {
+  overflow: hidden !important;           /* 👈 Запрещаем скролл */
+  overscroll-behavior-y: none !important; /* 👈 Убираем "пружинивание" */
+  height: 100%;                          /* 👈 Фиксируем высоту */
+}
+
+/* --------------------------------------------
    1. КОНТЕЙНЕР
    -------------------------------------------- */
-/* .app-container уже центрируется в base.css.
-   position: relative нужен, чтобы .header--fixed,
-   .map-controls и .map-progress позиционировались
-   относительно колонки, а не вьюпорта. */
-   
 .app-container {
   position: relative;
-  min-height: 100vh;        /* ← добавили */
-  min-height: 100dvh;
+  height: 100vh;        /* 👈 Было min-height, стало height (фиксировано) */
+  height: 100dvh;       /*  Dynamic viewport height для мобильных */
+  overflow: hidden;     /* 👈 Дополнительно блокируем скролл внутри */
 }
+
 .map {
   position: relative;
   width: 100%;
-  height: 100vh;
-  height: 100dvh;   /* modern mobile browsers */
-  min-height: 500px; /* страховка: если всё сломалось — карта хотя бы видна */
+  height: calc(100vh - var(--header-height));  /* 👈 Вычитаем высоту шапки */
+  height: calc(100dvh - var(--header-height)); /* 👈 С учётом адресной строки */
   z-index: 1;
   background: #B8D4B0;
 }
 
 .leaflet-container {
   width: 100%;
+  height: 100%;         /* 👈 Добавили, чтобы карта заполнила контейнер */
   background: #B8D4B0;
   font-family: var(--font-body);
 }
@@ -35,8 +41,6 @@
 /* --------------------------------------------
    2. ШАПКА поверх карты
    -------------------------------------------- */
-/* Переопределяем position: fixed → absolute,
-   чтобы шапка не растягивалась на весь viewport */
 .app-container > .header--fixed {
   position: absolute;
   top: 0;
@@ -195,7 +199,6 @@
 .map-marker--completed .map-marker__inner {
   width: 35px;
   height: 35px;
-  /* background: var(--color-map-green-light); */
   background: #B8FF95;
   border-radius: 50%;
   display: flex;
@@ -230,7 +233,6 @@
   color: var(--color-primary);
 }
 
-/* Контейнер иконки Leaflet не должен рисовать свой фон/рамку */
 .leaflet-marker-icon {
     background: transparent !important;
     border: none !important;
@@ -255,3 +257,17 @@
 }
 
 .leaflet-popup-tip { background: var(--color-bg); }
+
+/* --------------------------------------------
+   7. АДАПТИВНОСТЬ (десктоп)
+   -------------------------------------------- */
+@media (min-width: 471px) {
+  body {
+    background: #e0d5d2;
+  }
+  
+  .app-container {
+    border-left: 1px solid #d0c5c2;
+    border-right: 1px solid #d0c5c2;
+  }
+}
