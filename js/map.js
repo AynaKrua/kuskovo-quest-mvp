@@ -61,10 +61,51 @@ function renderMarkers(locations, mapInstance) {
             icon: customIcon 
         }).addTo(mapInstance);
 
-        // Вешаем обработчик клика (пока просто выводим в консоль)
+        // Вешаем обработчик клика
         marker.on('click', () => {
             console.log(`Клик по точке: ${loc.name} (ID: ${loc.id})`);
-            // Здесь позже будет вызов функции открытия оверлея с вопросом
+
+            // Ниже - вызов функции открытия оверлея с вопросом
+
+            // 1. Находим элементы окна
+            const modal = document.getElementById('questionModal');
+            const title = document.getElementById('questionLocationName');
+            const text = document.getElementById('questionText');
+            const answersBox = document.getElementById('questionAnswers');
+            const closeBtn = document.getElementById('closeQuestionBtn');
+            const backdrop = document.getElementById('closeQuestionBackdrop');
+
+            // 2. Заполняем данными из loc
+            title.textContent = `Вопрос ${index + 1} — ${loc.name}`;
+            text.textContent = loc.question
+    
+            // Очищаем старые ответы (если они были)
+            answersBox.innerHTML = '';
+
+            // 3. Генерируем новые кнопки ответов
+            if (loc.answers) {
+                loc.answers.forEach(answer => {
+                    const btn = document.createElement('button');
+                    // Классы можно взять из ваших общих кнопок или добавить свои
+                    btn.className = 'btn btn--secondary'; 
+                    btn.style.width = '100%';
+                    btn.style.marginBottom = '10px';
+                    btn.style.textAlign = 'left';
+                    btn.textContent = answer;
+                    answersBox.appendChild(btn);
+                });
+            }
+
+            // 4. Показываем окно
+            modal.classList.add('is-open');
+
+            // 5. Логика закрытия
+            const closeModal = () => {
+                modal.classList.remove('is-open');
+            };
+    
+            closeBtn.onclick = closeModal;
+            backdrop.onclick = closeModal; // Закрытие по клику на темный фон
         });
     });
 }
