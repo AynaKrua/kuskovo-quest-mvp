@@ -2,3 +2,203 @@
    OVERLAY: Модальное окно с вопросами викторины
    Подключается на: map.html (поверх карты)
    ============================================ */
+/* =========================================
+   СТИЛИ: ОВЕРЛЕЙ ПРОЙДЕННЫХ ТОЧЕК
+   ========================================= */
+.bottom-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.bottom-sheet__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s;
+}
+
+.bottom-sheet__content {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translate(-50%, 100%);
+  visibility: hidden;
+  width: 100%;
+  max-width: 470px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #FBEEEB;
+  box-shadow: 0px -2px 6px rgba(0, 0, 0, 0.2);
+  border-radius: 24px 24px 0px 0px;
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s;
+}
+
+.bottom-sheet.is-open {
+  pointer-events: auto;
+}
+
+.bottom-sheet.is-open .bottom-sheet__backdrop {
+  opacity: 1;
+  visibility: visible;
+}
+
+.bottom-sheet.is-open .bottom-sheet__content {
+  transform: translate(-50%, 0);
+  visibility: visible;
+}
+
+/* =========================================
+   ШАПКА И ПОДВАЛ ОВЕРЛЕЯ
+   ========================================= */
+.overlay-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 29px 0 29px;
+  flex-shrink: 0;
+}
+
+.overlay-title {
+  font-family: 'Montserrat Alternates', sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  color: #423735;
+}
+
+.overlay-close {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.overlay-footer {
+  padding: 20px 29px 24px 29px;
+  font-family: 'Lato', sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  color: #423735;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+/* =========================================
+   ТАЙМЛАЙН (ЛИНИЯ И ТОЧКИ)
+   ========================================= */
+.overlay-body {
+  padding: 20px 29px 30px 29px;
+  flex-grow: 1;
+}
+
+.route-timeline {
+  display: flex;
+  flex-direction: column;
+}
+
+.timeline-node {
+  display: flex;
+  align-items: flex-start;
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.timeline-node:last-child {
+  margin-bottom: 0;
+}
+
+/* НЕПРЕРЫВНАЯ ЛИНИЯ */
+.timeline-node::after {
+  content: '';
+  position: absolute;
+  left: 12px;      /* Центр колонки с точками */
+  top: 12px;       /* Начинается от центра текущей точки */
+  bottom: -28px;   /* Дотягивается ровно до центра следующей */
+  width: 4px;
+  transform: translateX(-50%);
+  z-index: 1;
+  transition: background-color 0.4s ease;
+}
+
+/* У последней точки линию не рисуем */
+.timeline-node:last-child::after {
+  display: none;
+}
+
+.is-passed::after { background: #423735; }
+.is-remaining::after { background: #A69692; }
+
+/* ТОЧКИ */
+.node-dot-wrapper {
+  width: 24px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+}
+
+.node-dot {
+  border-radius: 50%;
+  transition: background-color 0.4s ease;
+}
+
+.node-header .node-dot {
+  width: 24px;
+  height: 24px;
+}
+
+.node-item .node-dot {
+  width: 16px;
+  height: 16px;
+  margin-top: 4px;
+}
+
+.is-passed .node-dot { background: #423735; }
+.is-remaining .node-dot { background: #A69692; }
+
+/* ТЕКСТ */
+.node-content {
+  padding-left: 20px;
+}
+
+.node-header .node-content h3 {
+  margin: 0;
+  font-family: 'Montserrat Alternates', sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  color: #423735;
+  line-height: 24px;
+}
+
+.node-item .node-content a {
+  font-family: 'Lato', sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  color: #423735;
+  text-decoration: underline;
+  line-height: 24px;
+  display: inline-block;
+  cursor: pointer;
+}
+
+/* Анимация при переносе */
+.timeline-node.just-moved .node-dot {
+  animation: pulse-dark 0.5s ease;
+}
+
+@keyframes pulse-dark {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
