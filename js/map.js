@@ -79,7 +79,7 @@ async function precacheMapTiles(bounds) {
     const cache = await caches.open(cacheName);
     
     // Уровни зума, которые мы хотим закэшировать (16 - детали, 17 - крупные детали)
-    const zoomLevels = [16, 17]; 
+    const zoomLevels = [15, 16]; 
     // Обновленный URL для OpenStreetMap
     const tileUrlTemplate = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
     const subdomains = ['a', 'b', 'c']; // У OSM тоже есть 3 поддомена для балансировки
@@ -147,15 +147,15 @@ export function initMap() {
     const map = L.map('map', {
         zoomControl: false,
         attributionControl: false // Скрываем надпись об авторстве внизу карты
-    }).setView([55.734088, 37.811395], 17); // Центр усадьбы Кусково и начальный уровень зума
+    }).setView([55.734088, 37.811395], 16); // Центр усадьбы Кусково и начальный уровень зума
 
     
     
     // Добавляем подложку (тайлы) от OpenStreetmap (светлая тема, не перегружает интерфейс)
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap contributors',
-        maxZoom: 19,   
-        minZoom: 14 // Не даем пользователю отдалить карту слишком сильно
+        maxZoom: 17,   
+        minZoom: 15 // Не даем пользователю отдалить карту слишком сильно
     }).addTo(map);
 
     // Оживляем кастомные кнопки зума из HTML, который прислали дизайнеры
@@ -168,8 +168,8 @@ export function initMap() {
     // Задаем прямоугольник, в который вписан парк Кусково
     // [Юго-Западный угол] и [Северо-Восточный угол]
     const kuskovoBounds = L.latLngBounds(
-        [55.746077, 37.769581], 
-        [55.724439, 37.827809]  
+        [55.724439, 37.827809], 
+        [55.746077, 37.769581]  
     );
 
     // Применяем жесткие границы к карте
