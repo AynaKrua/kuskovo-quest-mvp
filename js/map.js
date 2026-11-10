@@ -8,6 +8,7 @@
 
 // Импортируем данные из data.js
 import { questData } from '../data/data.js';
+import { openQuiz } from './quiz.js';
 
 // ==========================================
 // ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
