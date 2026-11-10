@@ -202,3 +202,148 @@
   50% { transform: scale(1.3); }
   100% { transform: scale(1); }
 }
+
+/* =========================================
+   ОВЕРЛЕЙ ВОПРОСА (QUIZ)
+   ========================================= */
+
+.quiz-sheet {
+  /* Перебиваем базовый padding для контента, чтобы управлять им точечно */
+  padding: 0; 
+  display: flex;
+  flex-direction: column;
+}
+
+/* Картинка */
+.quiz-image-container {
+  padding: 18px 29px 0 29px; /* Отступы по бокам как в макете */
+}
+
+.quiz-image-container img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 412 / 216; /* Пропорции из Figma */
+  object-fit: cover;
+  border-radius: 18px;
+  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.25);
+  display: block;
+}
+
+/* Текст вопроса */
+.quiz-question {
+  margin: 18px 0 10px 0;
+  padding: 8px 29px;
+  font-family: 'Montserrat Alternates', sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 24px;
+  color: #423735;
+}
+
+/* Контейнер для вариантов ответа */
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 0 29px;
+  margin-bottom: 24px;
+}
+
+/* Отдельный вариант (кастомный радио-баттон) */
+.quiz-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  /* Отключаем выделение текста при клике */
+  user-select: none; 
+}
+
+.quiz-option__text {
+  font-family: 'Lato', sans-serif;
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 24px;
+  color: #423735;
+}
+
+/* Скрываем нативный радио-баттон, но оставляем его для доступности */
+.quiz-option input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+/* Кастомный кружок (внешний) */
+.quiz-option__radio {
+  width: 32px;
+  height: 32px;
+  border: 2px solid #423735;
+  border-radius: 50%;
+  flex-shrink: 0;
+  
+  /* ВАЖНО: Делаем родителя относительным, а flex убираем */
+  position: relative;
+  box-sizing: border-box; /* Чтобы 32px были итоговыми, с учетом рамки */
+  transition: all 0.2s ease;
+}
+
+/* Внутренний кружок */
+.quiz-option__radio::after {
+  content: '';
+  width: 20px;
+  height: 20px;
+  background: #423735;
+  border-radius: 50%;
+  
+  /* Абсолютное центрирование */
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  
+  /* Совмещаем центрирование (translate) и анимацию (scale) */
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Состояние "выбрано" */
+.quiz-option input[type="radio"]:checked ~ .quiz-option__radio::after {
+  /* При активации сохраняем центрирование, но увеличиваем масштаб до 1 */
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* Кнопка "Ответить" */
+.quiz-footer {
+  padding: 0 29px 24px 29px;
+  margin-top: auto; /* Прижимаем к низу, если контента мало */
+}
+
+.quiz-submit-btn {
+  width: 100%;
+  padding: 20px 10px;
+  background: #423735;
+  color: #FFFFFF;
+  font-family: 'Lato', sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 19px;
+  text-align: center;
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.quiz-submit-btn:hover {
+  background: #2f2725;
+}
+
+/* Если экран маленький, чтобы кнопка была доступна */
+@media (max-height: 700px) {
+  .bottom-sheet__content.quiz-sheet {
+    max-height: 95vh;
+    overflow-y: auto; /* Внутренний скролл, если все не влезает */
+  }
+}
