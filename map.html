@@ -60,6 +60,37 @@
 
   </div>
 
+  <!-- ОКНО ВОПРОСА (ВЫЕЗЖАЕТ СНИЗУ) -->
+  <div class="bottom-sheet" id="questionModal">
+    
+    <!-- Затемнение фона -->
+    <div class="bottom-sheet__backdrop" id="closeQuestionBackdrop"></div>
+    
+    <!-- Сама карточка -->
+    <div class="bottom-sheet__content">
+      
+      <!-- Шапка с крестиком -->
+      <div class="overlay-header">
+        <div class="overlay-title" id="questionLocationName">Вопрос 1</div>
+        <button class="overlay-close" id="closeQuestionBtn">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M18 6L6 18M6 6L18 18" stroke="#423735" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Тело с вопросом и ответами -->
+      <div class="overlay-body">
+        <h3 class="question-text" id="questionText" style="font-family: 'Montserrat Alternates', sans-serif; font-size: 20px; margin-bottom: 20px; color: #423735;">Текст вопроса</h3>
+        
+        <div id="questionAnswers">
+          <!-- Сюда JS сгенерирует варианты ответов -->
+        </div>
+      </div>
+
+    </div>
+  </div>
+
   <!-- SIDEBAR.HTML - БОКОВОЕ МЕНЮ (СПРАВА) -->
   <!-- Вставлять в конец <body> на каждой странице -->
 
