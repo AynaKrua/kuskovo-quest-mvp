@@ -60,32 +60,38 @@
 
   </div>
 
-  <!-- ОКНО ВОПРОСА (ВЫЕЗЖАЕТ СНИЗУ) -->
-  <div class="bottom-sheet" id="questionModal">
-    
-    <!-- Затемнение фона -->
-    <div class="bottom-sheet__backdrop" id="closeQuestionBackdrop"></div>
-    
-    <!-- Сама карточка -->
-    <div class="bottom-sheet__content">
-      
-      <!-- Шапка с крестиком -->
+  <!-- ОВЕРЛЕЙ С ВОПРОСОМ HTML -->
+  <div class="bottom-sheet" id="quiz-overlay">
+    <div class="bottom-sheet__backdrop" onclick="closeOverlay('quiz-overlay')"></div>
+   
+    <div class="bottom-sheet__content quiz-sheet">
+     
+      <!-- Шапка -->
       <div class="overlay-header">
-        <div class="overlay-title" id="questionLocationName">Вопрос 1</div>
-        <button class="overlay-close" id="closeQuestionBtn">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <path d="M18 6L6 18M6 6L18 18" stroke="#423735" stroke-width="2" stroke-linecap="round"/>
+        <span class="overlay-title" id="quiz-header-title">Вопрос 1</span>
+        <button class="overlay-close" onclick="closeOverlay('quiz-overlay')" aria-label="Закрыть">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#423735" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
           </svg>
         </button>
       </div>
 
-      <!-- Тело с вопросом и ответами -->
-      <div class="overlay-body">
-        <h3 class="question-text" id="questionText" style="font-family: 'Montserrat Alternates', sans-serif; font-size: 20px; margin-bottom: 20px; color: #423735;">Текст вопроса</h3>
-        
-        <div id="questionAnswers">
-          <!-- Сюда JS сгенерирует варианты ответов -->
-        </div>
+      <!-- Картинка -->
+      <div class="quiz-image-container">
+        <img id="quiz-image" src="" alt="Изображение к вопросу">
+      </div>
+
+      <!-- Текст вопроса -->
+      <h3 class="quiz-question" id="quiz-question-text">Текст вопроса</h3>
+
+      <!-- Варианты ответов (заполняются через JS) -->
+      <div class="quiz-options" id="quiz-options-container">
+        <!-- Сюда JS вставит label с input[type="radio"] -->
+      </div>
+
+      <!-- Кнопка Ответить -->
+      <div class="quiz-footer">
+        <button class="quiz-submit-btn" id="quiz-submit-btn" onclick="submitQuizAnswer()">Ответить</button>
       </div>
 
     </div>
@@ -149,6 +155,81 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script type="module" src="/js/main.js"></script>
+
+  <!-- Функции для работы выезжающего окна вопроса -->
+  <script>
+    // Функции для работы выезжающего окна
+    function openOverlay(id) {
+      const el = document.getElementById(id);
+      if(el) {
+        el.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+
+    function closeOverlay(id) {
+      const el = document.getElementById(id);
+      if(el) {
+        el.classList.remove('is-open');
+        document.body.style.overflow = '';
+      }
+    }
+
+    let currentQuizCorrectAnswer = null;
+
+    function openQuiz(data) {
+      document.getElementById('quiz-header-title').textContent = data.title;
+      document.getElementById('quiz-image').src = data.image;
+      document.getElementById('quiz-question-text').textContent = data.question;
+     
+      currentQuizCorrectAnswer = data.correctIndex;
+
+      const optionsContainer = document.getElementById('quiz-options-container');
+      optionsContainer.innerHTML = '';
+
+      data.options.forEach((optionText, index) => {
+        const label = document.createElement('label');
+        label.className = 'quiz-option';
+
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'quiz-answer';
+        input.value = index;
+
+        const spanText = document.createElement('span');
+        spanText.className = 'quiz-option__text';
+        spanText.textContent = optionText;
+
+        const spanRadio = document.createElement('span');
+        spanRadio.className = 'quiz-option__radio';
+
+        label.appendChild(input);
+        label.appendChild(spanText);
+        label.appendChild(spanRadio);
+        optionsContainer.appendChild(label);
+      });
+
+      openOverlay('quiz-overlay');
+    }
+
+    function submitQuizAnswer() {
+      const selectedInput = document.querySelector('input[name="quiz-answer"]:checked');
+     
+      if (!selectedInput) {
+        alert('Пожалуйста, выберите один из вариантов ответа!');
+        return;
+      }
+
+      const selectedIndex = parseInt(selectedInput.value, 10);
+
+      if (selectedIndex === currentQuizCorrectAnswer) {
+        alert('Верно! Точка пройдена.');
+        closeOverlay('quiz-overlay');
+      } else {
+        alert('Неверно, попробуйте еще раз.');
+      }
+    }
+  </script>
 
 </body>
 </html>
