@@ -23,46 +23,26 @@ export function closeOverlay(id) {
   }
 }
 
-// Оставляем старую переменную для совместимости
 let currentQuizCorrectAnswer = null;
-// Новая переменная для полных данных (нужна для оверлея результата)
 let currentQuizData = null;
 
 export function openQuiz(data) {
   currentQuizData = data;
-  currentQuizCorrectAnswer = data.correctIndex; // как было
+  currentQuizCorrectAnswer = data.correctIndex;
 
-  // Сброс анимаций перед открытием
+  // Сбрасываем шаги (на случай, если окно было открыто ранее)
   const qStep = document.getElementById('quiz-step-question');
   const rStep = document.getElementById('quiz-step-result');
-  const panel = document.getElementById('quiz-panel');
 
-  if (qStep) {
-    qStep.style.display = 'flex';
-    qStep.style.opacity = '';
-    qStep.style.transition = '';
-  }
-  if (rStep) {
-    rStep.style.display = 'none';
-    rStep.style.position = '';
-    rStep.style.opacity = '';
-    rStep.style.transition = '';
-    rStep.style.top = '';
-    rStep.style.left = '';
-    rStep.style.width = '';
-  }
-  if (panel) {
-    panel.style.height = '';
-    panel.style.overflow = '';
-    panel.style.transition = '';
-    panel.classList.remove('result-sheet--success', 'result-sheet--error');
-  }
+  if (qStep) qStep.style.display = 'flex';
+  if (rStep) rStep.style.display = 'none';
 
-  // Заполняем данные (как было)
+  // Заполняем данные вопроса
   document.getElementById('quiz-header-title').textContent = data.title;
   document.getElementById('quiz-image').src = data.image;
   document.getElementById('quiz-question-text').textContent = data.question;
 
+  // Генерируем варианты ответов
   const optionsContainer = document.getElementById('quiz-options-container');
   optionsContainer.innerHTML = '';
 
@@ -88,10 +68,15 @@ export function openQuiz(data) {
     optionsContainer.appendChild(label);
   });
 
-  openOverlay('quiz-overlay');
+  openOverlay('quiz-overlay');  // открываем окно
 }
 
-// Сохраняем имя и глобальную привязку (как было)
+// Привязываем к window, так как вызывается из HTML через onclick
+window.closeQuizOverlay = function() {
+  closeOverlay('quiz-overlay');
+};
+
+// Обработка кнопки Ответить
 window.submitQuizAnswer = function() {
   const selectedInput = document.querySelector('input[name="quiz-answer"]:checked');
  
@@ -100,29 +85,16 @@ window.submitQuizAnswer = function() {
     return;
   }
 
-  const selectedIndex = parseInt(selectedInput.value, 10);
-  const isCorrect = (selectedIndex === currentQuizCorrectAnswer);
+  // 1. Закрываем окно
+  closeOverlay('quiz-overlay');
+  
+  // 2. Сбрасываем выбранный ответ (чтобы при следующем открытии ничего не было выбрано)
+  document.querySelectorAll('input[name="quiz-answer"]').forEach(el => el.checked = false);
 
-  // Заполняем данные для результата
-  document.getElementById('result-header-title').textContent = currentQuizData.title;
-  document.getElementById('result-question-text').textContent = currentQuizData.question;
-  document.getElementById('result-answer-text').textContent = currentQuizData.options[currentQuizCorrectAnswer];
-  document.getElementById('result-fact-text').textContent = currentQuizData.fact || "Факт не добавлен.";
-
-  // Красим панель
-  const panel = document.getElementById('quiz-panel');
-  if (panel) {
-    panel.classList.remove('result-sheet--success', 'result-sheet--error');
-    panel.classList.add(isCorrect ? 'result-sheet--success' : 'result-sheet--error');
+  // 3. Вызываем функцию обновления маркера из map.js!
+  if (currentQuizData && currentQuizData.onComplete) {
+      currentQuizData.onComplete();
   }
-
-  // Если верно — дергаем функцию карты
-  if (isCorrect && typeof window.markLocationAsPassed === 'function') {
-    window.markLocationAsPassed(currentQuizData.id);
-  }
-
-  // Запускаем плавный переход к результату (вместо alert и закрытия)
-  swapQuizStep();
 };
 
 // Сохраняем экспорт closeOverlay (как было)

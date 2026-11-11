@@ -14,6 +14,40 @@ import { openQuiz } from './quiz.js';
 // ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
 // ==========================================
 
+// Массив для хранения ID пройденных точек
+const completedIds = [];
+
+// Функция для создания иконки (вынесем её, чтобы можно было переиспользовать)
+function createMarkerIcon(isDone, index) {
+    const markerContent = isDone
+        ? `
+            <div class="map-marker map-marker--completed">
+                <div class="map-marker__outer">
+                    <div class="map-marker__inner">
+                        <div class="map-marker__check"></div>
+                    </div>
+                </div>
+            </div>
+        `
+        : `
+            <div class="map-marker map-marker--pending">
+                <div class="map-marker__outer">
+                    <div class="map-marker__inner">
+                        ${index + 1}
+                    </div>
+                </div>
+            </div>
+        `;
+
+    // Создаем кастомную иконку Leaflet из нашего HTML
+    return L.divIcon({
+        className: '',  // Убираем стандартные классы Leaflet, чтобы не мешали нашим стилям
+        html: markerContent,
+        iconSize: [40, 40],   // Размер маркера
+        iconAnchor: [20, 20]  // Точка привязки (центр маркера к координатам)
+    });
+}
+
 /**
  * Функция отрисовки маркеров на карте
  * @param {Array} locations - массив объектов с данными о точках
@@ -21,40 +55,14 @@ import { openQuiz } from './quiz.js';
  */
 function renderMarkers(locations, mapInstance) {
     locations.forEach((loc, index) => {
+        // Проверяем, пройдена ли точка
+        const isDone = completedIds.includes(loc.id);
+        const customIcon = createMarkerIcon(isDone, index);
 
         //const isDone = (index === 0); // TODO: убрать после теста маркера
         //const isDone = checkIfLocationIsDone(loc.id); // из storage.js
         // Создаем HTML для маркера (кружок с номером)
         // Выбираем разметку в зависимости от статуса точки
-        const markerContent = loc.isDone 
-            ? `
-                <div class="map-marker map-marker--completed">
-                    <div class="map-marker__outer">
-                        <div class="map-marker__inner">
-                            <div class="map-marker__check"></div>
-                        </div>
-                    </div>
-                    
-                </div>
-            `
-            : `
-                <div class="map-marker map-marker--pending">
-                    <div class="map-marker__outer">
-                        <div class="map-marker__inner">
-                            ${index + 1}
-                        </div>
-                    </div>
-                    
-                </div>
-            `;
-
-        // Создаем кастомную иконку Leaflet из нашего HTML
-        const customIcon = L.divIcon({
-            className: '', // Убираем стандартные классы Leaflet, чтобы не мешали нашим стилям
-            html: markerContent,
-            iconSize: [40, 40], // Размер маркера
-            iconAnchor: [20, 20] // Точка привязки (центр маркера к координатам)
-        });
 
         // ВАЖНО: координаты в data.js лежат объектом {lat, lng}, а не массивом
         // Добавляем маркер на карту
@@ -64,19 +72,35 @@ function renderMarkers(locations, mapInstance) {
 
         // Вешаем обработчик клика
         marker.on('click', () => {
+            // Пусть будет тут
             console.log(`Клик по точке: ${loc.name} (ID: ${loc.id})`);
+            
+            // Если точка уже пройдена, вопрос не открываем
+            if (completedIds.includes(loc.id)) {
+                console.log(`Точка ${loc.name} уже пройдена.`);
+                return;
+            }
 
             const quizData = {
                 title: `Вопрос ${index + 1}`,
                 image: loc.image || 'assets/placeholder.jpg', // Берем картинку из data.js
                 question: loc.question,
                 options: loc.answers,
-                // Нам нужно найти индекс правильного ответа, так как в data.js он хранится текстом
-                correctIndex: loc.answers.indexOf(loc.correctAnswer)
+                correctIndex: loc.answers.indexOf(loc.correctAnswer),
+                locationId: loc.id,
+                markerInstance: marker,
+                markerIndex: index,
+
+                onComplete: () => {
+                    // Эта функция вызовется, когда пользователь ответит
+                    completedIds.push(loc.id);
+                    // Меняем иконку на галочку
+                    marker.setIcon(createMarkerIcon(true, index)); 
+                    // TODO: Здесь позже добавим saveProgress(loc.id) из storage.js
+                }
             };
-    
-            // Вызываем функцию из скрипта
-            openQuiz(quizData);
+
+            openQuiz(quizData);  // Вызываем функцию из скрипта
         });
     });
 }
@@ -144,7 +168,6 @@ async function precacheMapTiles(bounds) {
     console.log(`✅ Офлайн-режим готов! Закэшировано тайлов OSM: ${tilesCached}`);
 }
 
-
 // ==========================================
 // 🚀 ГЛАВНАЯ ТОЧКА ВХОДА (ЭКСПОРТ)
 // ==========================================
@@ -161,8 +184,6 @@ export function initMap() {
         attributionControl: false // Скрываем надпись об авторстве внизу карты
     }).setView([55.734088, 37.811395], 16); // Центр усадьбы Кусково и начальный уровень зума
 
-    
-    
     // Добавляем подложку (тайлы) от OpenStreetmap (светлая тема, не перегружает интерфейс)
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap contributors',
@@ -181,7 +202,7 @@ export function initMap() {
     // [Юго-Западный угол] и [Северо-Восточный угол]
     const kuskovoBounds = L.latLngBounds(
         [55.724439, 37.827809], 
-        [55.746077, 37.769581]  
+        [55.746077, 37.769581]
     );
 
     // Применяем жесткие границы к карте
@@ -195,16 +216,6 @@ export function initMap() {
 
     // 3. Отрисовка маркеров (передаем данные и экземпляр карты)
     renderMarkers(questData.locations, map);
-
-    // 4. Оживляем кнопку "Показать" прогресса
-    // Пока просто лог, так как оверлея еще нет в HTML
-    const showProgressBtn = document.getElementById('showProgressBtn');
-    if (showProgressBtn) {
-        showProgressBtn.addEventListener('click', () => {
-            console.log('📌 Кнопка "Показать прогресс" нажата. (Ждем разметку оверлея от дизайнеров)');
-            // Позже здесь будет: document.getElementById('modal-progress').classList.remove('hidden');
-        });
-    }
 
     // 5. Запуск кэширования при загрузке карты
     // (В будущем можно вызывать только при первом посещении сайта)
