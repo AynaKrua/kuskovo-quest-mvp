@@ -91,7 +91,7 @@ html, body {
 .leaflet-control-zoom { display: none !important; }
 
 /* --------------------------------------------
-   4. ПАНЕЛЬ ПРОГРЕССА
+   4. ПАНЕЛЬ ПРОГРЕССА (как в Figma)
    -------------------------------------------- */
 .map-progress {
   position: absolute;
@@ -106,55 +106,92 @@ html, body {
 }
 
 .map-progress__panel {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  width: 247px;
-  min-height: 116px;
+  width: 255px;   /* 👈 Точная ширина из Figma */
+  height: 124px;  /*  Точная высота из Figma */
   background: var(--color-primary);
   box-shadow: var(--shadow-sm);
   border-radius: var(--radius-lg);
-  padding: 18px 29px;
+  padding: 0;
 }
 
 .map-progress__text {
+  position: absolute;
+  top: 18px;
+  left: 39px;
   font-family: var(--font-body);
   font-weight: 400;
   font-size: 20px;
   line-height: 24px;
   color: var(--color-white);
+  margin: 0;
 }
 
+/* Контейнер "бус" */
 .map-progress__dots {
+  position: absolute;
+  top: 53px;
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 18px;
+  width: 170px;  /* Ширина всей цепочки бус */
+  height: 18px;
 }
 
+/* Внешний кружок (бусина) */
 .map-progress__dot {
+  position: absolute;
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: var(--color-inactive);
-  position: relative;
+  background: #A69692;  /* 👈 Цвет неактивной бусины из Figma */
 }
 
-.map-progress__dot--active { background: var(--color-bg); }
+/* Позиционируем 5 бусин */
+.map-progress__dot:nth-child(1) { left: 0px; }
+.map-progress__dot:nth-child(2) { left: 38px; }
+.map-progress__dot:nth-child(3) { left: 76px; }
+.map-progress__dot:nth-child(4) { left: 114px; }
+.map-progress__dot:nth-child(5) { left: 152px; }
 
+/* Внутренний кружок для пройденной точки */
 .map-progress__dot--active::after {
   content: '';
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 12px;
+  width: 12px;   /* 👈 Размер внутреннего кружка */
   height: 12px;
   border-radius: 50%;
-  background: var(--color-bg);
+  background: var(--color-bg);  /* #FBEEEB */
 }
 
+/* Линии между бусинами (создаём через псевдоэлементы) */
+.map-progress__line {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;   /* 👈 Длина линии из Figma */
+  height: 0;
+  border: 3px solid #A69692;  /* 👈 Толщина и цвет линии */
+}
+
+.map-progress__line:nth-child(6) { left: 16px; }
+.map-progress__line:nth-child(7) { left: 54px; }
+.map-progress__line:nth-child(8) { left: 92px; }
+.map-progress__line:nth-child(9) { left: 130px; }
+
+/* Кнопка "Показать" */
 .map-progress__show-btn {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
   font-family: var(--font-body);
   font-weight: 700;
   font-size: 18px;
@@ -163,12 +200,11 @@ html, body {
   background: none;
   border: none;
   cursor: pointer;
-  padding: 8px 0;
-  margin-top: 4px;
+  padding: 0;
   transition: opacity 0.2s ease;
 }
 
-.map-progress__show-btn:hover  { opacity: 0.8; }
+.map-progress__show-btn:hover { opacity: 0.8; }
 .map-progress__show-btn:active { opacity: 0.6; }
 
 /* --------------------------------------------
