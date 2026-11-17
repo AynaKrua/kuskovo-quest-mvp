@@ -51,6 +51,78 @@ function createMarkerIcon(isDone, index) {
 }
 
 /**
+ * Управляет открытием и закрытием оверлея маршрута
+ */
+function toggleRouteOverlay(show) {
+    const overlay = document.getElementById('route-overlay');
+    if (!overlay) return;
+    
+    if (show) {
+        overlay.classList.add('is-open');
+        document.body.style.overflow = 'hidden'; // Блокируем прокрутку страницы
+    } else {
+        overlay.classList.remove('is-open');
+        document.body.style.overflow = ''; // Возвращаем прокрутку
+    }
+}
+
+
+/**
+ * Генерирует список точек для оверлея на основе актуального прогресса
+ */
+function updateRouteOverlay() {
+    const container = document.getElementById('timeline-container');
+    if (!container) return;
+
+    const completedIds = getProgress(); // Берем свежие данные из хранилища!
+    
+    let passedHtml = `
+        <div class="timeline-node node-header is-passed">
+            <div class="node-dot-wrapper"><div class="node-dot"></div></div>
+            <div class="node-content"><h3>Пройдено</h3></div>
+        </div>`;
+        
+    let remainingHtml = `
+        <div class="timeline-node node-header is-remaining">
+            <div class="node-dot-wrapper"><div class="node-dot"></div></div>
+            <div class="node-content"><h3>Осталось пройти</h3></div>
+        </div>`;
+
+    questData.locations.forEach((loc, index) => {
+        const isPassed = completedIds.includes(loc.id);
+        const statusClass = isPassed ? 'is-passed' : 'is-remaining';
+        
+        // Бонус: при клике на точку в списке карта плавно приблизится к ней!
+        const itemHtml = `
+            <div class="timeline-node node-item ${statusClass}" data-id="${loc.id}">
+                <div class="node-dot-wrapper"><div class="node-dot"></div></div>
+                <div class="node-content">
+                    <a href="#" onclick="window.focusMapOnLocation('${loc.coordinates.lat}', '${loc.coordinates.lng}'); return false;">
+                        ${index + 1}. ${loc.name}
+                    </a>
+                </div>
+            </div>`;
+        
+        if (isPassed) {
+            passedHtml += itemHtml;
+        } else {
+            remainingHtml += itemHtml;
+        }
+    });
+
+    // Собираем всё вместе: сначала пройденные, потом оставшиеся
+    container.innerHTML = passedHtml + remainingHtml;
+}
+
+// Делаем функцию фокуса доступной глобально, чтобы onclick из HTML мог её вызвать
+window.focusMapOnLocation = function(lat, lng) {
+    if (window.kuskovoMap) {
+        window.kuskovoMap.flyTo([parseFloat(lat), parseFloat(lng)], 17, { duration: 1 });
+        toggleRouteOverlay(false); // Закрываем оверлей после клика
+    }
+};
+
+/**
  * Функция отрисовки маркеров на карте
  * @param {Array} locations - массив объектов с данными о точках
  * @param {Object} mapInstance - экземпляр карты Leaflet
@@ -102,6 +174,9 @@ function renderMarkers(locations, mapInstance) {
                     
                     // 3. Меняем иконку маркера на галочку
                     marker.setIcon(createMarkerIcon(true, index)); 
+
+                    // 4. Обновляем бусины на нижней панели!
+                    updateProgressDots();
                     
                     // Если у тебя там есть вызов updateRouteOverlay(), оставь его!
                     // updateRouteOverlay(); 
@@ -112,6 +187,25 @@ function renderMarkers(locations, mapInstance) {
         });
     });
 }
+
+
+/**
+ * Обновляет состояние бусин (точек) на нижней панели прогресса
+ */
+function updateProgressDots() {
+    const completedCount = getProgress().length; // Сколько точек пройдено
+    const dots = document.querySelectorAll('.map-progress__dot'); // Находим все 5 бусин
+    
+    dots.forEach((dot, index) => {
+        // Если индекс бусины меньше количества пройденных точек, зажигаем её
+        if (index < completedCount) {
+            dot.classList.add('map-progress__dot--active');
+        } else {
+            dot.classList.remove('map-progress__dot--active');
+        }
+    });
+}
+
 
 /**
  * Функция предварительного кэширования тайлов карты.
@@ -186,49 +280,77 @@ async function precacheMapTiles(bounds) {
  */
 export function initMap() {
     // 1. Инициализация карты и подложки
-    // zoomControl: false — отключаем стандартные кнопки +/-, чтобы добавить их в удобное место (или использовать свои из HTML)
     const map = L.map('map', {
         zoomControl: false,
-        attributionControl: false // Скрываем надпись об авторстве внизу карты
-    }).setView([55.734088, 37.811395], 16); // Центр усадьбы Кусково и начальный уровень зума
+        attributionControl: false 
+    }).setView([55.734088, 37.811395], 16); 
 
-    // Добавляем подложку (тайлы) от OpenStreetmap (светлая тема, не перегружает интерфейс)
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap contributors',
         maxZoom: 17,   
-        minZoom: 15 // Не даем пользователю отдалить карту слишком сильно
+        minZoom: 15 
     }).addTo(map);
 
-    // Оживляем кастомные кнопки зума из HTML, который прислали дизайнеры
+    // Оживляем кастомные кнопки зума
     const zoomInBtn = document.getElementById('zoomIn');
     const zoomOutBtn = document.getElementById('zoomOut');
     if (zoomInBtn) zoomInBtn.addEventListener('click', () => map.zoomIn());
     if (zoomOutBtn) zoomOutBtn.addEventListener('click', () => map.zoomOut());
 
     // 2. Ограничение границ парка
-    // Задаем прямоугольник, в который вписан парк Кусково
-    // [Юго-Западный угол] и [Северо-Восточный угол]
     const kuskovoBounds = L.latLngBounds(
         [55.724439, 37.827809], 
         [55.746077, 37.769581]
     );
 
-    // Применяем жесткие границы к карте
     map.setMaxBounds(kuskovoBounds);
-
-    // Делаем границы "вязкими": если пользователь тянет карту за край, 
-    // она будет плавно отскакивать обратно
     map.on('drag', function() {
         map.panInsideBounds(kuskovoBounds, { animate: true });
     });
 
-    // 3. Отрисовка маркеров (передаем данные и экземпляр карты)
+    // 3. Отрисовка маркеров
     renderMarkers(questData.locations, map);
+    
+
+    // ==========================================
+    // 🆕 4. ОЖИВЛЯЕМ КНОПКУ "ПОКАЗАТЬ" ПРОГРЕССА
+    // ==========================================
+    const showProgressBtn = document.getElementById('showProgressBtn');
+    if (showProgressBtn) {
+        showProgressBtn.addEventListener('click', () => {
+            updateRouteOverlay();      // Сначала обновляем список (вдруг прогресс изменился)
+            toggleRouteOverlay(true);  // Потом открываем оверлей
+        });
+    }
+
+    // Позволяем закрывать оверлей кликом по затемненному фону (backdrop)
+    const backdrop = document.querySelector('#route-overlay .bottom-sheet__backdrop');
+    if (backdrop) {
+        backdrop.addEventListener('click', () => toggleRouteOverlay(false));
+    }
+    
+    // И по кнопке-крестику
+    const closeBtn = document.querySelector('#route-overlay .overlay-close');
+    if (closeBtn) {
+        closeBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            toggleRouteOverlay(false);
+        });
+    }
 
     // 5. Запуск кэширования при загрузке карты
-    // (В будущем можно вызывать только при первом посещении сайта)
     precacheMapTiles(kuskovoBounds);
+     
+    // чтобы функция window.focusMapOnLocation могла к ней обратиться
+    window.kuskovoMap = map;
+
+    // Обновляем бусины при первой загрузке страницы
+    updateProgressDots();
     
-    // Возвращаем экземпляр карты, если вдруг main.js захочет с ним что-то сделать
+    // Сохраняем карту в глобальную переменную
+    // чтобы функция window.focusMapOnLocation могла к ней обратиться
+    window.kuskovoMap = map;
+    
+    
     return map; 
 }
