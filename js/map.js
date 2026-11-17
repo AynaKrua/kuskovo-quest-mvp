@@ -9,13 +9,15 @@
 // Импортируем данные из data.js
 import { questData } from '../data/data.js';
 import { openQuiz } from './quiz.js';
+import { getProgress, saveProgress, isLocationCompleted } from './storage.js';
 
 // ==========================================
 // ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
 // ==========================================
 
 // Массив для хранения ID пройденных точек
-const completedIds = [];
+// Читаем реальный прогресс из localStorage при каждой загрузке страницы
+let completedIds = getProgress(); 
 
 // Функция для создания иконки (вынесем её, чтобы можно было переиспользовать)
 function createMarkerIcon(isDone, index) {
@@ -92,11 +94,17 @@ function renderMarkers(locations, mapInstance) {
                 markerIndex: index,
 
                 onComplete: () => {
-                    // Эта функция вызовется, когда пользователь ответит
-                    completedIds.push(loc.id);
-                    // Меняем иконку на галочку
+                    // 1. Сохраняем ID точки в localStorage через наш готовый storage.js
+                    saveProgress(loc.id);
+                    
+                    // 2. Обновляем локальную переменную, чтобы карта сразу "увидела" изменение
+                    completedIds = getProgress();
+                    
+                    // 3. Меняем иконку маркера на галочку
                     marker.setIcon(createMarkerIcon(true, index)); 
-                    // TODO: Здесь позже добавим saveProgress(loc.id) из storage.js
+                    
+                    // Если у тебя там есть вызов updateRouteOverlay(), оставь его!
+                    // updateRouteOverlay(); 
                 }
             };
 
