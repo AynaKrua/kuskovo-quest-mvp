@@ -208,6 +208,53 @@ html, body {
 .map-progress__show-btn:active { opacity: 0.6; }
 
 /* --------------------------------------------
+   4.1 СОСТОЯНИЕ "ПРИЗ" (когда все точки пройдены)
+   -------------------------------------------- */
+.map-progress__prize {
+  position: absolute;
+  inset: 0;               /* 👈 Занимает всю площадь панели */
+  display: none;          /* 👈 Скрыто по умолчанию, JS переключит на flex */
+}
+
+/* Текст "Вам доступен приз!" — координаты 1:1 из Figma */
+.map-progress__prize-text {
+  position: absolute;
+  left: 37px;
+  top: 31px;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 24px;
+  color: var(--color-white);
+}
+
+/* Кнопка "QR-КОД" */
+.map-progress__qr-btn {
+  position: absolute;
+  left: 50%;
+  top: 60px;              /* 👈 Смотри расчёт ниже */
+  transform: translateX(-50%);
+  width: 120px;
+  height: 44px;           /* 👈 Минимальная зона касания для пальца */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 22px;
+  color: var(--color-white);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: opacity 0.2s ease;
+}
+
+.map-progress__qr-btn:hover  { opacity: 0.8; }
+.map-progress__qr-btn:active { opacity: 0.6; }
+
+/* --------------------------------------------
    5. МАРКЕРЫ
    -------------------------------------------- */
 .map-marker {
