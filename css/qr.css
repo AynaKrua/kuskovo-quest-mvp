@@ -1,4 +1,105 @@
 /* ============================================
-   QR: Экран завершения (Промокод и QR)
-   Подключается на: qr.html
+   QR.CSS - Адаптив под высоту экрана
    ============================================ */
+
+/* Настраиваем контейнер на всю высоту экрана (скролл разрешен) */
+.qr-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-bg);
+}
+
+/* Основная обертка контента */
+.qr-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Распределяем элементы по вертикали: заголовок сверху, кнопка снизу */
+  justify-content: space-between; 
+  
+  /* Отступы плавно уменьшаются от 40px до 16px */
+  padding: clamp(16px, 3vh, 40px) 28px;
+  /* Гарантированный отступ снизу (минимум 24px), чтобы кнопка не прилипала к краю */
+  padding-bottom: max(24px, clamp(16px, 3vh, 40px));
+  
+  gap: clamp(12px, 2vh, 24px);
+  flex-grow: 1;
+  min-height: 0; /* Важно, чтобы внутренние элементы могли сжиматься */
+}
+
+/* Заголовок */
+.qr-title {
+  flex-shrink: 0; /* Заголовок не сжимается */
+  font-family: var(--font-heading);
+  font-weight: 700;
+  /* Шрифт плавно уменьшается от 36px до 24px */
+  font-size: clamp(24px, 4vh, 36px);
+  line-height: 1.2;
+  text-align: center;
+  color: var(--color-primary);
+  margin: 0;
+  width: 100%;
+}
+
+/* Картинка QR-кода (без обертки) */
+.qr-image {
+  /* Картинка сжимается первой, чтобы освободить место для кнопки */
+  flex: 0 1 auto;
+  min-height: 0;
+  
+  width: 100%;
+  max-width: 348px; /* Размер из Figma */
+  max-height: 45vh; /* Не больше 45% высоты экрана */
+  aspect-ratio: 1 / 1; /* Всегда квадрат */
+  
+  object-fit: contain;
+  display: block;
+  margin: 0 auto; /* Центрируем картинку по горизонтали */
+}
+
+/* Текстовый блок */
+.qr-text-block {
+  flex-shrink: 0; /* Текст не сжимается */
+  display: flex;
+  flex-direction: column;
+  /* Отступ между абзацами плавно уменьшается */
+  gap: clamp(8px, 1.5vh, 20px);
+  width: 100%;
+  max-width: 385px;
+}
+
+.qr-text-block p {
+  font-family: var(--font-body);
+  font-weight: 400;
+  /* Шрифт плавно уменьшается от 20px до 16px */
+  font-size: clamp(16px, 2vh, 20px);
+  line-height: 1.3;
+  text-align: center;
+  color: var(--color-primary);
+  margin: 0;
+}
+
+/* Кнопка */
+.qr-btn {
+  flex-shrink: 0; /* Кнопка никогда не сжимается */
+  width: 100%;
+  max-width: 414px;
+  
+  /* Паддинги кнопки плавно уменьшаются на низких экранах */
+  padding: clamp(16px, 3vh, 24px) 10px !important; 
+}
+
+/* ============================================
+   СТРАХОВКА ДЛЯ ОЧЕНЬ НИЗКИХ ЭКРАНОВ
+   (Например, телефон в альбомной ориентации)
+   ============================================ */
+@media (max-height: 620px) {
+  /* Если места совсем нет — прячем текст, чтобы спасти кнопку и QR-код */
+  
+  /* Даем картинке чуть больше места, раз текст скрыт */
+  .qr-image {
+    max-height: 55vh; 
+  }
+}
