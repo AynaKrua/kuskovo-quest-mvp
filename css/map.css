@@ -233,30 +233,31 @@ html, body {
 .map-marker--completed .map-marker__outer { background: #3D5E34; }
 
 .map-marker--completed .map-marker__inner {
-  width: 35px;
-  height: 35px;
+  width: 34px;
+  height: 34px;
   background: #B8FF95;
   border-radius: 50%;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: center;      /* 👈 Это центрирует по вертикали */
+  justify-content: center;  /* 👈 Это центрирует по горизонтали */
 }
 
+/* 👈 ГАЛОЧКА "ДВЕ ПАЛКИ" (Чистый CSS, без картинок и SVG) */
 .map-marker--completed .map-marker__check {
-  width: 24px;
-  height: 24px;
-  border: 5px solid #3D5E34;
-  border-top: none;
-  border-right: none;
+  width: 16px;
+  height: 8px;
+  border-left: 4px solid #3D5E34;
+  border-bottom: 4px solid #3D5E34;
   transform: rotate(-45deg);
-  margin-top: 4px;
+  border-radius: 2px; /* 👈 Делает концы "палок" слегка скругленными, как в Figma */
+  /* 👈 margin-top УБИРАЕМ ПОЛНОСТЬЮ! Из-за него галочка и съезжала вниз */
 }
 
 .map-marker--pending .map-marker__outer { background: var(--color-primary); }
 
 .map-marker--pending .map-marker__inner {
-  width: 35px;
-  height: 35px;
+  width: 34px;
+  height: 34px;
   background: var(--color-inactive-light);
   border-radius: 50%;
   display: flex;
