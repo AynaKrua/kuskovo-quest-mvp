@@ -459,3 +459,342 @@
 @keyframes quizStepFadeIn {
   to { opacity: 1; }
 }
+
+/* =========================================
+   ПАНЕЛЬ ПРОГРЕССА: СОСТОЯНИЕ С ПРИЗОМ
+   ========================================= */
+
+/* Общие стили для переключения состояний */
+.map-progress__default {
+  display: flex;
+  align-items: center;
+  gap: 16px; /* Настройте под ваш дизайн, если нужно */
+}
+
+/* Стили самой плашки с призом (по Figma) */
+.map-progress__prize {
+  width: 255px;
+  height: 124px;
+  background: #423735;
+  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.25);
+  border-radius: 17px;
+  
+  /* Флекс для центрирования контента */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px; /* Расстояние между текстом и кнопкой */
+  
+  /* Небольшая анимация появления */
+  animation: fadeInPrize 0.4s ease forwards;
+}
+
+/* Текст "Вам доступен приз!" */
+.map-progress__prize-text {
+  font-family: 'Lato', sans-serif;
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 24px;
+  color: #FFFFFF;
+  text-align: center;
+}
+
+/* Кнопка "QR-КОД" */
+.map-progress__qr-btn {
+  font-family: 'Lato', sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 22px;
+  color: #FFFFFF;
+  
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.map-progress__qr-btn:hover {
+  opacity: 0.8;
+}
+
+/* Анимация появления */
+@keyframes fadeInPrize {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* =========================================
+   ЦЕНТРАЛЬНЫЙ ОВЕРЛЕЙ ПОБЕДЫ
+   ========================================= */
+
+/* 1. Фиксированный контейнер и фон */
+.center-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999; 
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px; /* Отступы от краев экрана */
+  box-sizing: border-box;
+  
+  /* Скрытое состояние */
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.3s ease, visibility 0.3s;
+}
+
+/* Открытое состояние */
+.center-modal.is-open {
+  pointer-events: auto;
+  visibility: visible;
+  opacity: 1;
+}
+
+.center-modal__backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5); /* Затемнение */
+}
+
+/* 2. Сама карточка (из Figma) */
+.center-modal__content {
+  position: relative; 
+  width: 100%;
+  max-width: 408px;
+  height: 605px;
+  max-height: 100%; /* Чтобы не вылезала за экран на телефонах */
+  overflow-y: auto; /* Внутренний скролл при нехватке места */
+  
+  background: #FBEEEB;
+  box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+  border-radius: 24px;
+  
+  padding: 48px 44px; 
+  box-sizing: border-box;
+  
+  transform: scale(0.85);
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.center-modal.is-open .center-modal__content {
+  transform: scale(1);
+}
+
+/* 3. Обертка Frame 56 */
+.victory-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 60px;
+  width: 100%;
+}
+
+/* 4. Верхняя часть Frame 54 */
+.victory-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 68px;
+  width: 100%;
+  max-width: 319px;
+}
+
+/* Frame 52 */
+.victory-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.victory-title {
+  margin: 0 !important; /* Принудительно убираем отступ */
+  font-family: 'Montserrat Alternates', sans-serif;
+  font-weight: 700;
+  font-size: 36px;
+  line-height: 44px;
+  text-align: center;
+  color: #423735;
+}
+
+.victory-subtitle {
+  margin: 0 !important; /* Принудительно убираем отступ */
+  width: 197px; /* Жесткая ширина из Figma для правильного переноса */
+  font-family: 'Lato', sans-serif;
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 24px;
+  text-align: center;
+  color: #423735;
+}
+
+.victory-gift-title {
+  margin: 0 !important; /* Принудительно убираем отступ */
+  width: 264px;
+  font-family: 'Montserrat Alternates', sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 24px;
+  text-align: center;
+  color: #423735;
+}
+
+/* 5. Нижняя часть Frame 55 */
+.victory-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 92px;
+  width: 100%;
+  max-width: 301px;
+}
+
+/* Frame 53 (Список) */
+.victory-list {
+  margin: 0;
+  padding: 0; /* Убираем старый padding, он больше не нужен */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start; 
+  gap: 16px;
+  width: 100%;
+  max-width: 273px; 
+  
+  /* Убираем стандартные маркеры на всякий случай */
+  list-style: none; 
+  text-align: left;
+}
+
+.victory-list li {
+  position: relative; /* Чтобы позиционировать точку */
+  padding-left: 32px; /* Освобождаем место слева для точки */
+  font-family: 'Lato', sans-serif;
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 24px;
+  color: #423735;
+  text-align: left;
+}
+
+/* 👇 РИСУЕМ ТОЧКУ ВРУЧНУЮ */
+.victory-list li::before {
+  content: '•'; /* Символ точки */
+  position: absolute;
+  left: 12px;
+  top: 0;
+  font-size: 20px;
+  line-height: 24px;
+  color: #423735;
+}
+
+/* Кнопка */
+.victory-btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  max-width: 301px;
+  height: 69px;
+  
+  background: #423735;
+  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.25);
+  border-radius: 17px;
+  border: none;
+  
+  color: #FFFFFF;
+  font-family: 'Lato', sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 24px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.victory-btn:hover {
+  background: #2f2725;
+}
+
+.center-modal.is-open .center-modal__content {
+  transform: scale(1);
+}
+
+/* --- Типографика --- */
+
+.victory-title {
+  margin: 0 0 15px 0;
+  font-family: 'Montserrat Alternates', sans-serif;
+  font-weight: 700;
+  font-size: 36px;
+  line-height: 44px;
+  color: #423735;
+}
+
+.victory-subtitle {
+  margin: 0 0 69px 0; /* Отступ до следующего блока */
+  font-family: 'Lato', sans-serif;
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 24px;
+  color: #423735;
+}
+
+.victory-gift-title {
+  margin: 0 0 16px 0;
+  font-family: 'Montserrat Alternates', sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 24px;
+  color: #423735;
+}
+
+.victory-gift-text {
+  margin: 0 0 77px 0; /* Отступ до кнопки */
+  max-width: 273px;
+  font-family: 'Lato', sans-serif;
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 24px;
+  color: #423735;
+}
+
+/* --- Кнопка "Забрать награду" --- */
+.victory-btn {
+  width: 301px;
+  height: 69px;
+  margin-top: auto; /* Прижимает кнопку к низу (на случай изменения текста) */
+  background: #423735;
+  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.25);
+  border-radius: 17px;
+  border: none;
+  color: #FFFFFF;
+  font-family: 'Lato', sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 24px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.victory-btn:hover {
+  background: #2f2725;
+}
+
+/* Адаптив для очень маленьких экранов по высоте */
+@media (max-height: 650px) {
+  .center-modal__content {
+    height: auto;
+    max-height: 95vh;
+    overflow-y: auto;
+    padding-bottom: 30px;
+  }
+}

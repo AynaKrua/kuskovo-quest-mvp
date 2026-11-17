@@ -46,90 +46,100 @@
 
     <!-- Панель прогресса -->
     <div class="map-progress">
-      <div class="map-progress__panel">
-        <span class="map-progress__text">Пройденные точки</span>
+      <div class="map-progress__panel" id="progressPanel">
         
-        <div class="map-progress__dots">
-          <!-- 5 бусин -->
-          <span class="map-progress__dot map-progress__dot--active"></span>
-          <span class="map-progress__dot map-progress__dot--active"></span>
-          <span class="map-progress__dot map-progress__dot--active"></span>
-          <span class="map-progress__dot"></span>
-          <span class="map-progress__dot"></span>
+        <!-- Обычное состояние (точки) -->
+        <div class="map-progress__default" id="progressDefault">
+          <span class="map-progress__text">Пройденные точки</span>
           
-          <!-- 4 линии между ними -->
-          <span class="map-progress__line"></span>
-          <span class="map-progress__line"></span>
-          <span class="map-progress__line"></span>
-          <span class="map-progress__line"></span>
+          <div class="map-progress__dots">
+            <!-- 5 бусин -->
+            <span class="map-progress__dot map-progress__dot--active"></span>
+            <span class="map-progress__dot map-progress__dot--active"></span>
+            <span class="map-progress__dot map-progress__dot--active"></span>
+            <span class="map-progress__dot"></span>
+            <span class="map-progress__dot"></span>
+            
+            <!-- 4 линии между ними -->
+            <span class="map-progress__line"></span>
+            <span class="map-progress__line"></span>
+            <span class="map-progress__line"></span>
+            <span class="map-progress__line"></span>
+          </div>
+          
+          <button class="map-progress__show-btn" id="showProgressBtn" type="button">Показать</button>
         </div>
-        
-        <button class="map-progress__show-btn" id="showProgressBtn" type="button">Показать</button>
+
+        <!-- Новое состояние (Приз) - скрыто по умолчанию -->
+        <div class="map-progress__prize" id="progressPrize" style="display: none;">
+          <span class="map-progress__prize-text">Вам доступен приз!</span>
+          <button class="map-progress__qr-btn" id="showVictoryBtn" type="button">QR-КОД</button>
+        </div>
+
       </div>
     </div>
 
-  </div>
-
     <!-- ОВЕРЛЕЙ ПРОЙДЕННЫХ ТОЧЕК HTML-->
-  <div class="bottom-sheet" id="route-overlay">
-    <div class="bottom-sheet__backdrop" onclick="closeOverlay('route-overlay')"></div>
-    
-    <div class="bottom-sheet__content">
-      <!-- Шапка -->
-      <div class="overlay-header">
-        <span class="overlay-title">Подробный маршрут</span>
-        <button class="overlay-close" onclick="closeOverlay('route-overlay')" aria-label="Закрыть">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#423735" stroke-width="2" stroke-linecap="round">
-            <path d="M18 6L6 18M6 6l12 12"/>
-          </svg>
-        </button>
-      </div>
-
-      <!-- Контент -->
-      <div class="overlay-body">
-        <div class="route-timeline" id="timeline-container">
-          
-          <!-- Заголовок "Пройдено" -->
-          <div class="timeline-node node-header is-passed" id="header-passed">
-            <div class="node-dot-wrapper"><div class="node-dot"></div></div>
-            <div class="node-content"><h3>Пройдено</h3></div>
-          </div>
-
-          <!-- Пройденные точки -->
-          <div class="timeline-node node-item is-passed" data-id="palace">
-            <div class="node-dot-wrapper"><div class="node-dot"></div></div>
-            <div class="node-content"><a href="#" onclick="goToLocation('palace', event)">Дворец</a></div>
-          </div>
-          
-          <div class="timeline-node node-item is-passed" data-id="grotto">
-            <div class="node-dot-wrapper"><div class="node-dot"></div></div>
-            <div class="node-content"><a href="#" onclick="goToLocation('grotto', event)">Грот</a></div>
-          </div>
-
-          <!-- Заголовок "Осталось пройти" -->
-          <div class="timeline-node node-header is-remaining" id="header-remaining">
-            <div class="node-dot-wrapper"><div class="node-dot"></div></div>
-            <div class="node-content"><h3>Осталось пройти</h3></div>
-          </div>
-
-          <!-- Непройденные точки -->
-          <div class="timeline-node node-item is-remaining" data-id="gazebo">
-            <div class="node-dot-wrapper"><div class="node-dot"></div></div>
-            <div class="node-content"><a href="#" onclick="goToLocation('gazebo', event)">Беседка</a></div>
-          </div>
-          
-          <div class="timeline-node node-item is-remaining" data-id="garden">
-            <div class="node-dot-wrapper"><div class="node-dot"></div></div>
-            <div class="node-content"><a href="#" onclick="goToLocation('garden', event)">Сад</a></div>
-          </div>
-          
-          <div class="timeline-node node-item is-remaining" data-id="church">
-            <div class="node-dot-wrapper"><div class="node-dot"></div></div>
-            <div class="node-content"><a href="#" onclick="goToLocation('church', event)">Церковь</a></div>
-          </div>
-
+  </div>
+    <div class="bottom-sheet" id="route-overlay">
+      <div class="bottom-sheet__backdrop" onclick="closeOverlay('route-overlay')"></div>
+      
+      <div class="bottom-sheet__content">
+        <!-- Шапка -->
+        <div class="overlay-header">
+          <span class="overlay-title">Подробный маршрут</span>
+          <button class="overlay-close" onclick="closeOverlay('route-overlay')" aria-label="Закрыть">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#423735" stroke-width="2" stroke-linecap="round">
+              <path d="M18 6L6 18M6 6l12 12"/>
+            </svg>
+          </button>
         </div>
-      </div>
+
+        <!-- Контент -->
+        <div class="overlay-body">
+          <div class="route-timeline" id="timeline-container">
+            
+            <!-- Заголовок "Пройдено" -->
+            <div class="timeline-node node-header is-passed" id="header-passed">
+              <div class="node-dot-wrapper"><div class="node-dot"></div></div>
+              <div class="node-content"><h3>Пройдено</h3></div>
+            </div>
+
+            <!-- Пройденные точки -->
+            <div class="timeline-node node-item is-passed" data-id="palace">
+              <div class="node-dot-wrapper"><div class="node-dot"></div></div>
+              <div class="node-content"><a href="#" onclick="goToLocation('palace', event)">Дворец</a></div>
+            </div>
+            
+            <div class="timeline-node node-item is-passed" data-id="grotto">
+              <div class="node-dot-wrapper"><div class="node-dot"></div></div>
+              <div class="node-content"><a href="#" onclick="goToLocation('grotto', event)">Грот</a></div>
+            </div>
+
+            <!-- Заголовок "Осталось пройти" -->
+            <div class="timeline-node node-header is-remaining" id="header-remaining">
+              <div class="node-dot-wrapper"><div class="node-dot"></div></div>
+              <div class="node-content"><h3>Осталось пройти</h3></div>
+            </div>
+
+            <!-- Непройденные точки -->
+            <div class="timeline-node node-item is-remaining" data-id="gazebo">
+              <div class="node-dot-wrapper"><div class="node-dot"></div></div>
+              <div class="node-content"><a href="#" onclick="goToLocation('gazebo', event)">Беседка</a></div>
+            </div>
+            
+            <div class="timeline-node node-item is-remaining" data-id="garden">
+              <div class="node-dot-wrapper"><div class="node-dot"></div></div>
+              <div class="node-content"><a href="#" onclick="goToLocation('garden', event)">Сад</a></div>
+            </div>
+            
+            <div class="timeline-node node-item is-remaining" data-id="church">
+              <div class="node-dot-wrapper"><div class="node-dot"></div></div>
+              <div class="node-content"><a href="#" onclick="goToLocation('church', event)">Церковь</a></div>
+            </div>
+
+          </div>
+        </div>
 
       <!-- Подвал -->
       <div class="overlay-footer">
@@ -189,6 +199,41 @@
       <div class="quiz-footer">
         <button class="quiz-submit-btn" onclick="window.closeQuizOverlay()">Закрыть</button>
       </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ЦЕНТРАЛЬНЫЙ ОВЕРЛЕЙ ПОБЕДЫ -->
+<div class="center-modal" id="victory-modal">
+  <div class="center-modal__backdrop" onclick="closeOverlay('victory-modal')"></div>
+  
+  <div class="center-modal__content">
+    
+    <!-- Frame 56 (Обертка) -->
+    <div class="victory-wrapper">
+      
+      <!-- Frame 54 (Верхняя часть) -->
+      <div class="victory-top">
+        <!-- Frame 52 -->
+        <div class="victory-header">
+          <h2 class="victory-title">ПОЗДРАВЛЯЕМ!</h2>
+          <p class="victory-subtitle">Вы завершили прохождение квеста!</p>
+        </div>
+        <h3 class="victory-gift-title">Вам доступен подарок</h3>
+      </div>
+
+      <!-- Frame 55 (Нижняя часть) -->
+      <div class="victory-bottom">
+        <!-- Frame 53 (Список) -->
+        <ul class="victory-list">
+          <li>Бесплатная открытка</li>
+          <li>Промокод 5% на всю сувенирную продукцию</li>
+        </ul>
+
+        <button class="victory-btn" onclick="window.location.href='qr.html'">Забрать награду</button>
+      </div>
+
     </div>
 
   </div>
@@ -294,9 +339,8 @@
       // }
     }
 
-
-    // =========================================
-    // 3. ОТМЕТИТЬ ТОЧКУ КАК ПРОЙДЕННУЮ (ВЫЗЫВАЕТСЯ ИЗ ДРУГОГО МЕСТА)
+        // =========================================
+    // 3. ОТМЕТИТЬ ТОЧКУ КАК ПРОЙДЕННУЮ
     // =========================================
     function markLocationAsPassed(locationId) {
       // Находим нужную точку по data-id
@@ -311,17 +355,47 @@
       
       // 2. Переносим элемент в DOM-дереве перед заголовком "Осталось пройти"
       const headerRemaining = document.getElementById('header-remaining');
-      
-      // Добавляем класс для анимации пульсации
       node.classList.add('just-moved');
-      
       headerRemaining.parentNode.insertBefore(node, headerRemaining);
       
       // Убираем класс анимации через полсекунды
       setTimeout(() => {
         node.classList.remove('just-moved');
       }, 500);
+
+      // 3. ПРОВЕРЯЕМ, ВСЕ ЛИ ТОЧКИ ПРОЙДЕНЫ
+      checkAllPointsPassed();
     }
+
+    // Новая функция проверки
+    function checkAllPointsPassed() {
+      // Считаем, сколько всего точек (исключая заголовки) и сколько пройдено
+      const totalNodes = document.querySelectorAll('.timeline-node.node-item').length;
+      const passedNodes = document.querySelectorAll('.timeline-node.node-item.is-passed').length;
+
+      // Если количество совпадает — меняем панель!
+      if (totalNodes > 0 && totalNodes === passedNodes) {
+        const defaultPanel = document.getElementById('progressDefault');
+        const prizePanel = document.getElementById('progressPrize');
+
+        if (defaultPanel && prizePanel) {
+          // Плавно прячем старое
+          defaultPanel.style.display = 'none';
+          // Показываем приз
+          prizePanel.style.display = 'flex';
+        }
+      }
+    }
+
+        // =========================================
+    // 4. ОТКРЫТИЕ ПОБЕДНОГО ОВЕРЛЕЯ
+    // =========================================
+    document.addEventListener('click', function(e) {
+      // Проверяем, был ли клик по кнопке с id="showVictoryBtn"
+      if (e.target && e.target.id === 'showVictoryBtn') {
+        openOverlay('victory-modal');
+      }
+    });
   </script>
 
 
