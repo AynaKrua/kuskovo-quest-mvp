@@ -9,7 +9,7 @@
 // Импортируем данные из data.js
 import { questData } from '../data/data.js';
 import { openQuiz } from './quiz.js';
-import { getProgress, saveProgress, isLocationCompleted } from './storage.js';
+import { getProgress, saveProgress } from './storage.js';
 
 // ==========================================
 // ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
@@ -66,7 +66,6 @@ function toggleRouteOverlay(show) {
     }
 }
 
-
 /**
  * Генерирует список точек для оверлея на основе актуального прогресса
  */
@@ -74,7 +73,7 @@ function updateRouteOverlay() {
     const container = document.getElementById('timeline-container');
     if (!container) return;
 
-    const completedIds = getProgress(); // Берем свежие данные из хранилища!
+    const currentProgress = getProgress(); // Берем свежие данные из хранилища!
     
     let passedHtml = `
         <div class="timeline-node node-header is-passed">
@@ -89,7 +88,7 @@ function updateRouteOverlay() {
         </div>`;
 
     questData.locations.forEach((loc, index) => {
-        const isPassed = completedIds.includes(loc.id);
+        const isPassed = currentProgress.includes(loc.id);
         const statusClass = isPassed ? 'is-passed' : 'is-remaining';
         
         // Бонус: при клике на точку в списке карта плавно приблизится к ней!
@@ -114,6 +113,44 @@ function updateRouteOverlay() {
     container.innerHTML = passedHtml + remainingHtml;
 }
 
+/**
+ * Проверяет, пройдены ли все точки, и переключает нижнюю панель
+ */
+function checkVictoryCondition() {
+    const progress = getProgress();
+    const totalLocations = questData.locations.length;
+    
+    const defaultPanel = document.getElementById('progressDefault');
+    const prizePanel = document.getElementById('progressPrize');
+
+    // Если количество пройденных точек равно общему количеству
+    if (progress.length === totalLocations) {
+        if (defaultPanel) defaultPanel.style.display = 'none';
+        if (prizePanel) prizePanel.style.display = 'flex'; 
+    } else {
+        // Если прогресс сбросили или не все точки пройдены, возвращаем как было
+        if (defaultPanel) defaultPanel.style.display = 'flex';
+        if (prizePanel) prizePanel.style.display = 'none';
+    }
+}
+
+/**
+ * Обновляет состояние бусин (точек) на нижней панели прогресса
+ */
+function updateProgressDots() {
+    const completedCount = getProgress().length; // Сколько точек пройдено
+    const dots = document.querySelectorAll('.map-progress__dot'); // Находим все 5 бусин
+    
+    dots.forEach((dot, index) => {
+        // Если индекс бусины меньше количества пройденных точек, зажигаем её
+        if (index < completedCount) {
+            dot.classList.add('map-progress__dot--active');
+        } else {
+            dot.classList.remove('map-progress__dot--active');
+        }
+    });
+}
+
 // Делаем функцию фокуса доступной глобально, чтобы onclick из HTML мог её вызвать
 window.focusMapOnLocation = function(lat, lng) {
     if (window.kuskovoMap) {
@@ -133,11 +170,6 @@ function renderMarkers(locations, mapInstance) {
         const isDone = completedIds.includes(loc.id);
         const customIcon = createMarkerIcon(isDone, index);
 
-        //const isDone = (index === 0); // TODO: убрать после теста маркера
-        //const isDone = checkIfLocationIsDone(loc.id); // из storage.js
-        // Создаем HTML для маркера (кружок с номером)
-        // Выбираем разметку в зависимости от статуса точки
-
         // ВАЖНО: координаты в data.js лежат объектом {lat, lng}, а не массивом
         // Добавляем маркер на карту
         const marker = L.marker([loc.coordinates.lat, loc.coordinates.lng], { 
@@ -146,7 +178,6 @@ function renderMarkers(locations, mapInstance) {
 
         // Вешаем обработчик клика
         marker.on('click', () => {
-            // Пусть будет тут
             console.log(`Клик по точке: ${loc.name} (ID: ${loc.id})`);
             
             // Если точка уже пройдена, вопрос не открываем
@@ -166,8 +197,14 @@ function renderMarkers(locations, mapInstance) {
                 markerIndex: index,
 
                 onComplete: () => {
+                    // 🛠 ИСПРАВЛЕНИЕ: ОБЪЯВЛЯЕМ ПЕРЕМЕННЫЕ ПЕРЕД ИСПОЛЬЗОВАНИЕМ!
+                    const countBefore = getProgress().length; // Сколько было ДО этого клика
+
                     // 1. Сохраняем ID точки в localStorage через наш готовый storage.js
                     saveProgress(loc.id);
+                    
+                    const countAfter = getProgress().length; // Сколько стало ПОСЛЕ
+                    const totalLocations = questData.locations.length; // Всего точек в квесте
                     
                     // 2. Обновляем локальную переменную, чтобы карта сразу "увидела" изменение
                     completedIds = getProgress();
@@ -177,9 +214,28 @@ function renderMarkers(locations, mapInstance) {
 
                     // 4. Обновляем бусины на нижней панели!
                     updateProgressDots();
-                    
-                    // Если у тебя там есть вызов updateRouteOverlay(), оставь его!
-                    // updateRouteOverlay(); 
+
+                    // 5. Обновляем список в оверлее маршрута
+                    updateRouteOverlay(); 
+
+                    // 6. Обновляем нижнюю панель (показываем кнопку QR, если все пройдено)
+                    checkVictoryCondition();
+
+                    // Если квест пройден — отправляем событие, чтобы оживить сайдбар
+                    if (countAfter === totalLocations) {
+                        window.dispatchEvent(new Event('questCompleted'));
+                    }
+
+                    // 7. 🏆 ГЛАВНАЯ МАГИЯ: Показываем оверлей ТОЛЬКО если именно этот клик сделал счет 5 из 5
+                    if (countAfter === totalLocations && countBefore < totalLocations) {
+                        setTimeout(() => {
+                            const victoryModal = document.getElementById('victory-modal');
+                            if (victoryModal) {
+                                victoryModal.classList.add('is-open');
+                                document.body.style.overflow = 'hidden';
+                            }
+                        }, 800); // Небольшая задержка, чтобы пользователь успел увидеть, как загорелась последняя галочка
+                    }
                 }
             };
 
@@ -187,25 +243,6 @@ function renderMarkers(locations, mapInstance) {
         });
     });
 }
-
-
-/**
- * Обновляет состояние бусин (точек) на нижней панели прогресса
- */
-function updateProgressDots() {
-    const completedCount = getProgress().length; // Сколько точек пройдено
-    const dots = document.querySelectorAll('.map-progress__dot'); // Находим все 5 бусин
-    
-    dots.forEach((dot, index) => {
-        // Если индекс бусины меньше количества пройденных точек, зажигаем её
-        if (index < completedCount) {
-            dot.classList.add('map-progress__dot--active');
-        } else {
-            dot.classList.remove('map-progress__dot--active');
-        }
-    });
-}
-
 
 /**
  * Функция предварительного кэширования тайлов карты.
@@ -216,7 +253,7 @@ async function precacheMapTiles(bounds) {
     const cacheName = 'kuskovo-tiles-v1';
     const cache = await caches.open(cacheName);
     
-    // Уровни зума, которые мы хотим закэшировать (16 - детали, 17 - крупные детали)
+    // Уровни зума, которые мы хотим закэшировать (15 - детали, 16 - крупные детали)
     const zoomLevels = [15, 16]; 
     // Обновленный URL для OpenStreetMap
     const tileUrlTemplate = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -280,46 +317,62 @@ async function precacheMapTiles(bounds) {
  */
 export function initMap() {
     // 1. Инициализация карты и подложки
+    // zoomControl: false — отключаем стандартные кнопки +/-, чтобы добавить их в удобное место
     const map = L.map('map', {
         zoomControl: false,
-        attributionControl: false 
-    }).setView([55.734088, 37.811395], 16); 
+        attributionControl: false // Скрываем надпись об авторстве внизу карты
+    }).setView([55.734088, 37.811395], 16); // Центр усадьбы Кусково и начальный уровень зума
 
+    // Добавляем подложку (тайлы) от OpenStreetMap
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap contributors',
         maxZoom: 17,   
-        minZoom: 15 
+        minZoom: 15 // Не даем пользователю отдалить карту слишком сильно
     }).addTo(map);
 
-    // Оживляем кастомные кнопки зума
+    // Оживляем кастомные кнопки зума из HTML, который прислали дизайнеры
     const zoomInBtn = document.getElementById('zoomIn');
     const zoomOutBtn = document.getElementById('zoomOut');
     if (zoomInBtn) zoomInBtn.addEventListener('click', () => map.zoomIn());
     if (zoomOutBtn) zoomOutBtn.addEventListener('click', () => map.zoomOut());
 
     // 2. Ограничение границ парка
+    // Задаем прямоугольник, в который вписан парк Кусково
+    // [Юго-Западный угол] и [Северо-Восточный угол]
     const kuskovoBounds = L.latLngBounds(
         [55.724439, 37.827809], 
         [55.746077, 37.769581]
     );
 
+    // Применяем жесткие границы к карте
     map.setMaxBounds(kuskovoBounds);
+
+    // Делаем границы "вязкими": если пользователь тянет карту за край, 
+    // она будет плавно отскакивать обратно
     map.on('drag', function() {
         map.panInsideBounds(kuskovoBounds, { animate: true });
     });
 
-    // 3. Отрисовка маркеров
+    // 3. Отрисовка маркеров (передаем данные и экземпляр карты)
     renderMarkers(questData.locations, map);
     
-
     // ==========================================
     // 🆕 4. ОЖИВЛЯЕМ КНОПКУ "ПОКАЗАТЬ" ПРОГРЕССА
     // ==========================================
     const showProgressBtn = document.getElementById('showProgressBtn');
     if (showProgressBtn) {
         showProgressBtn.addEventListener('click', () => {
-            updateRouteOverlay();      // Сначала обновляем список (вдруг прогресс изменился)
+            updateRouteOverlay();      // Сначала обновляем список
             toggleRouteOverlay(true);  // Потом открываем оверлей
+        });
+    }
+
+    // Оживляем кнопку получения приза на нижней панели
+    const showVictoryBtn = document.getElementById('showVictoryBtn');
+    if (showVictoryBtn) {
+        showVictoryBtn.addEventListener('click', () => {
+            // Перенаправляем на страницу с QR-кодом
+            window.location.href = 'qr.html';
         });
     }
 
@@ -341,16 +394,14 @@ export function initMap() {
     // 5. Запуск кэширования при загрузке карты
     precacheMapTiles(kuskovoBounds);
      
-    // чтобы функция window.focusMapOnLocation могла к ней обратиться
+    // Сохраняем карту в глобальную переменную, чтобы функция window.focusMapOnLocation могла к ней обратиться
     window.kuskovoMap = map;
 
     // Обновляем бусины при первой загрузке страницы
     updateProgressDots();
-    
-    // Сохраняем карту в глобальную переменную
-    // чтобы функция window.focusMapOnLocation могла к ней обратиться
-    window.kuskovoMap = map;
-    
+
+    // Проверяем победу при загрузке (чтобы показать кнопку QR, если квест уже пройден ранее)
+    checkVictoryCondition();
     
     return map; 
 }
