@@ -225,6 +225,7 @@ function renderMarkers(locations, mapInstance) {
                 options: loc.answers,
                 correctIndex: loc.answers.indexOf(loc.correctAnswer),
                 locationId: loc.id,
+                fact: loc.fact,
                 markerInstance: marker,
                 markerIndex: index,
 
