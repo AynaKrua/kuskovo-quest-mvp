@@ -7,7 +7,7 @@ export const questData = {
     {
       id: "loc_01",
       name: "Дворец",
-      image: "assets/palace.jpg",
+      image: "assets/dvoretc.webp",
       coordinates: { lat: 55.735324, lng: 37.807491 },
       question: "Посмотрите на фасад Дворца. Из какого материала он построен, несмотря на то, что издалека напоминает камень?",
       answers: [
@@ -23,7 +23,7 @@ export const questData = {
     {
       id: "loc_02",
       name: "Павильон «Грот»",
-      image: "assets/palace.jpg",
+      image: "assets/grot.webp",
       coordinates: { lat: 55.735050, lng: 37.810400 }, 
       question: "Чем облицован фасад павильона «Грот» снаружи, чтобы имитировать природную пещеру?",
       answers: [
@@ -39,7 +39,7 @@ export const questData = {
     {
       id: "loc_03",
       name: "Большая каменная оранжерея",
-      image: "assets/palace.jpg",
+      image: "assets/oranzhereia.webp",
       coordinates: { lat: 55.738110, lng: 37.810184 },
       question: "Оцените масштаб здания. Примерно сколько метров в длину имеет Большая каменная оранжерея?",
       answers: [
@@ -55,7 +55,7 @@ export const questData = {
     {
       id: "loc_04",
       name: "Павильон «Эрмитаж»",
-      image: "assets/palace.jpg",
+      image: "assets/ermitazh.webp",
       coordinates: { lat: 55.737370, lng: 37.807917 },
       question: "Какую геометрическую форму имеет павильон «Эрмитаж», если обойти его вокруг?",
       answers: [
@@ -71,7 +71,7 @@ export const questData = {
     {
       id: "loc_05",
       name: "Голландский домик",
-      image: "assets/dutch-house.jpg", // Не забудь положить картинку с таким именем в папку assets
+      image: "assets/gollanskiy-domik.webp", // Не забудь положить картинку с таким именем в папку assets
       coordinates: { lat: 55.736848, lng: 37.805730 }, // ⚠️ ОБЯЗАТЕЛЬНО уточни координаты по карте!
       question: "Если заглянуть в окна Голландского домика, можно увидеть, что его стены украшены сотнями керамических плиток. Какого они цвета?",
       answers: [
