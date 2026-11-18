@@ -69,14 +69,17 @@
     <!-- Само боковое меню -->
     <aside class="sidebar" id="sidebar">
 
-    <!-- Логотип департамента -->
+    <!-- Логотип департамента (картинка-ссылка) -->
     <div class="sidebar__header">
-        <div class="sidebar__logo-dept">
-        <svg width="60" height="60" viewBox="0 0 60 60" fill="none">
-            <rect width="60" height="60" fill="#FFFFFF" opacity="0.1"/>
-        </svg>
-        <span class="sidebar__dept-name">Департамент<br>культуры города Москвы</span>
-        </div>
+        <a href="https://www.mos.ru/kultura/"
+        class="sidebar__logo-dept"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Департамент культуры города Москвы — открыть сайт в новой вкладке">
+            <img src="assets/departament.svg"
+                alt="Департамент культуры города Москвы"
+                class="sidebar__logo-dept-img">
+        </a>
     </div>
 
     <!-- Основной логотип -->
