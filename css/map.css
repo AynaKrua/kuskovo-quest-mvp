@@ -355,3 +355,27 @@ html, body {
     border-right: 1px solid #d0c5c2;
   }
 }
+
+/* --------------------------------------------
+   СПЕЦИАЛЬНЫЙ МАРКЕР С ПОДПИСЬЮ (для лавки)
+   -------------------------------------------- */
+.map-marker-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* Ширина контейнера должна быть больше, чтобы текст влез */
+  width: 120px; 
+  margin-left: -40px; /* Сдвигаем влево, чтобы центр кружка совпал с координатами */
+}
+
+.marker-label {
+  margin-top: 4px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--color-primary);
+  white-space: nowrap;
+  /* Делаем белую обводку, чтобы текст читался на фоне карты */
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff;
+}

@@ -160,6 +160,38 @@ window.focusMapOnLocation = function(lat, lng) {
 };
 
 /**
+ * Добавляет на карту маркер сувенирной лавки (появляется только после победы)
+ */
+function addShopMarker(mapInstance) {
+    const shopLat = 55.7345;
+    const shopLng = 37.8115;
+    
+    // Используем нашу обертку и оригинальные классы кружка (--pending)
+    const shopIconHtml = `
+        <div class="map-marker-wrapper">
+            <div class="map-marker map-marker--pending">
+                <div class="map-marker__outer">
+                    <div class="map-marker__inner">1</div>
+                </div>
+            </div>
+            <div class="marker-label">Сувенирная лавка</div>
+        </div>
+    `;
+
+    const shopIcon = L.divIcon({
+        className: '', 
+        html: shopIconHtml,
+        // Задаем размер контейнера под размер нашей обертки
+        iconSize: [120, 60], 
+        // Центрируем иконку (Leaflet будет думать, что центр иконки = 60px вправо и 20px вниз)
+        iconAnchor: [60, 20] 
+    });
+
+    // Добавляем маркер на карту.
+    L.marker([shopLat, shopLng], { icon: shopIcon }).addTo(mapInstance);
+}
+
+/**
  * Функция отрисовки маркеров на карте
  * @param {Array} locations - массив объектов с данными о точках
  * @param {Object} mapInstance - экземпляр карты Leaflet
@@ -228,13 +260,15 @@ function renderMarkers(locations, mapInstance) {
 
                     // 7. 🏆 ГЛАВНАЯ МАГИЯ: Показываем оверлей ТОЛЬКО если именно этот клик сделал счет 5 из 5
                     if (countAfter === totalLocations && countBefore < totalLocations) {
+                        addShopMarker(mapInstance); // <--- ДОБАВИТЬ ЛАВКУ НА КАРТУ
+
                         setTimeout(() => {
                             const victoryModal = document.getElementById('victory-modal');
                             if (victoryModal) {
                                 victoryModal.classList.add('is-open');
                                 document.body.style.overflow = 'hidden';
                             }
-                        }, 800); // Небольшая задержка, чтобы пользователь успел увидеть, как загорелась последняя галочка
+                        }, 800);
                     }
                 }
             };
@@ -403,5 +437,10 @@ export function initMap() {
     // Проверяем победу при загрузке (чтобы показать кнопку QR, если квест уже пройден ранее)
     checkVictoryCondition();
     
-    return map; 
+    // Если все точки уже пройдены (прогресс сохранен), сразу добавляем лавку
+    if (getProgress().length === questData.locations.length) {
+        addShopMarker(map);
+    }
+    
+    return map;
 }
