@@ -7,6 +7,7 @@ export const questData = {
     {
       id: "loc_01",
       name: "Дворец",
+      image: "assets/palace.jpg",
       coordinates: { lat: 55.735324, lng: 37.807491 },
       question: "Посмотрите на фасад Дворца. Из какого материала он построен, несмотря на то, что издалека напоминает камень?",
       answers: [
@@ -22,6 +23,7 @@ export const questData = {
     {
       id: "loc_02",
       name: "Павильон «Грот»",
+      image: "assets/palace.jpg",
       coordinates: { lat: 55.735050, lng: 37.810400 }, 
       question: "Чем облицован фасад павильона «Грот» снаружи, чтобы имитировать природную пещеру?",
       answers: [
@@ -37,6 +39,7 @@ export const questData = {
     {
       id: "loc_03",
       name: "Большая каменная оранжерея",
+      image: "assets/palace.jpg",
       coordinates: { lat: 55.738110, lng: 37.810184 },
       question: "Оцените масштаб здания. Примерно сколько метров в длину имеет Большая каменная оранжерея?",
       answers: [
@@ -52,6 +55,7 @@ export const questData = {
     {
       id: "loc_04",
       name: "Павильон «Эрмитаж»",
+      image: "assets/palace.jpg",
       coordinates: { lat: 55.737370, lng: 37.807917 },
       question: "Какую геометрическую форму имеет павильон «Эрмитаж», если обойти его вокруг?",
       answers: [
@@ -67,6 +71,7 @@ export const questData = {
     {
       id: "loc_05",
       name: "Итальянский домик",
+      image: "assets/palace.jpg",
       coordinates: { lat: 55.735250, lng: 37.811029 },
       question: "Посчитайте колонны на главном портике (крыльце) Итальянского домика. Сколько их?",
       answers: [
