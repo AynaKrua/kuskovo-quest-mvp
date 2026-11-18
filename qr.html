@@ -50,38 +50,62 @@
 
     </div>
 
-    <!-- SIDEBAR (Боковое меню) -->
+    <!-- SIDEBAR.HTML - БОКОВОЕ МЕНЮ (СПРАВА) -->
+    <!-- Вставлять в конец <body> на каждой странице -->
+
+    <!-- Затемнение фона (клик по нему закрывает меню) -->
     <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Само боковое меню -->
     <aside class="sidebar" id="sidebar">
-        <div class="sidebar__header">
-            <div class="sidebar__logo-dept">
-            <svg width="60" height="60" viewBox="0 0 60 60" fill="none">
-                <rect width="60" height="60" fill="#FFFFFF" opacity="0.1"/>
-            </svg>
-            <span class="sidebar__dept-name">Департамент<br>культуры города Москвы</span>
-            </div>
+
+    <!-- Логотип департамента -->
+    <div class="sidebar__header">
+        <div class="sidebar__logo-dept">
+        <svg width="60" height="60" viewBox="0 0 60 60" fill="none">
+            <rect width="60" height="60" fill="#FFFFFF" opacity="0.1"/>
+        </svg>
+        <span class="sidebar__dept-name">Департамент<br>культуры города Москвы</span>
         </div>
-        <div class="sidebar__brand">
+    </div>
+
+    <!-- Основной логотип -->
+    <div class="sidebar__brand">
+        <a href="index.html" aria-label="Вернуться на главную страницу">
             <h1 class="sidebar__title">КУСКОВО</h1>
-        </div>
-        <nav class="sidebar__nav">
-            <ul class="sidebar__menu">
-            <li class="sidebar__item"><a href="map.html" class="sidebar__link">Карта</a></li>
-            <li class="sidebar__item"><a href="#" class="sidebar__link">Промокоды</a></li>
-            <li class="sidebar__item"><a href="about.html" class="sidebar__link">О проекте</a></li>
-            <li class="sidebar__item"><a href="contact.html" class="sidebar__link">Контакты</a></li>
-            </ul>
-        </nav>
-        <div class="sidebar__footer">
-            <a href="#" class="sidebar__phone">+7 800 555 35 35</a>
-            <a href="#" class="sidebar__contact-btn" onclick="event.preventDefault()">
-                <svg width="26" height="20" viewBox="0 0 26 22" fill="none">
-                <rect x="0.8" y="0.8" width="24.4" height="20" stroke="#EEC49F" stroke-width="1.6" rx="4"/>
-                <path d="M6 10L13 15L20 10" stroke="#EEC49F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-                <span>Напишите нам</span>
-            </a>
-        </div>
+        </a>
+    </div>
+
+    <!-- Навигация -->
+    <nav class="sidebar__nav">
+        <ul class="sidebar__menu">
+        <li class="sidebar__item">
+            <a href="map.html" class="sidebar__link">Карта</a>
+        </li>
+        <li class="sidebar__item">
+            <a href="qr.html" class="sidebar__link">Промокоды</a>
+        </li>
+        <li class="sidebar__item">
+            <a href="about.html" class="sidebar__link">О проекте</a>
+        </li>
+        <li class="sidebar__item">
+            <a href="contact.html" class="sidebar__link">Контакты</a>
+        </li>
+        </ul>
+    </nav>
+
+    <!-- Футер с контактами -->
+    <div class="sidebar__footer">
+        <a href="#" class="sidebar__phone">+7 800 555 35 35</a>
+        
+        <a href="#" class="sidebar__contact-btn" onclick="event.preventDefault()">
+            <svg width="26" height="20" viewBox="0 0 26 22" fill="none">
+            <rect x="0.8" y="0.8" width="24.4" height="20" stroke="#EEC49F" stroke-width="1.6" rx="4"/>
+            <path d="M6 10L13 15L20 10" stroke="#EEC49F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Напишите нам</span>
+        </a>
+    </div>
     </aside>
 
     <script type="module" src="/js/main.js"></script>
