@@ -85,16 +85,38 @@ window.submitQuizAnswer = function() {
     return;
   }
 
-  // 1. Закрываем окно
-  closeOverlay('quiz-overlay');
+  const selectedIndex = parseInt(selectedInput.value, 10);
+  const isCorrect = (selectedIndex === currentQuizCorrectAnswer);
+
+  // 1. Заполняем данные для шага 2 (результата)
+  document.getElementById('result-header-title').textContent = currentQuizData.title;
+  document.getElementById('result-question-text').textContent = currentQuizData.question;
   
-  // 2. Сбрасываем выбранный ответ (чтобы при следующем открытии ничего не было выбрано)
+  // Вставляем правильный ответ (берем по индексу из данных)
+  document.getElementById('result-answer-text').textContent = currentQuizData.options[currentQuizCorrectAnswer];
+  
+  // Вставляем интересный факт (если он есть в data.js, иначе заглушку)
+  document.getElementById('result-fact-text').textContent = currentQuizData.fact || 'Интересный факт скоро появится.';
+
+  // 2. Добавляем класс на панель для смены цвета (зеленый/красный)
+  const panel = document.getElementById('quiz-panel');
+  panel.classList.remove('result-sheet--success', 'result-sheet--error');
+  if (isCorrect) {
+    panel.classList.add('result-sheet--success');
+  } else {
+    panel.classList.add('result-sheet--error');
+  }
+
+  // 3. Сбрасываем выбранный ответ (чтобы при следующем открытии ничего не было выбрано)
   document.querySelectorAll('input[name="quiz-answer"]').forEach(el => el.checked = false);
 
-  // 3. Вызываем функцию обновления маркера из map.js!
+  // 4. Сохраняем прогресс и ставим галочку на карте
   if (currentQuizData && currentQuizData.onComplete) {
       currentQuizData.onComplete();
   }
+
+  // 5. Запускаем плавную анимацию перехода на экран результата
+  swapQuizStep();
 };
 
 // Сохраняем экспорт closeOverlay (как было)
