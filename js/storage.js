@@ -15,7 +15,7 @@ const STORAGE_KEY = 'kuskovo_quest_progress';
 // @returns {Array<string>} - Массив ID пройденных точек (например, ['loc_01', 'loc_02'])
 
 export function getProgress() {
-  const data = localStorage.getItem(STORAGE_KEY);
+  const data = sessionStorage.getItem(STORAGE_KEY);
   
   // Если данных нет (первый запуск), возвращаем пустой массив
   if (!data) {
@@ -26,7 +26,7 @@ export function getProgress() {
   try {
     return JSON.parse(data);
   } catch (error) {
-    console.error('Ошибка чтения прогресса из LocalStorage:', error);
+    console.error('Ошибка чтения прогресса из sessionStorage:', error);
     return []; // Если данные битые, возвращаем пустой массив
   }
 }
@@ -40,7 +40,7 @@ export function saveProgress(locationId) {
   // Проверяем, нет ли уже этой точки в списке (защита от дублей)
   if (!progress.includes(locationId)) {
     progress.push(locationId);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));  // Превращаем массив обратно в строку и сохраняем
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(progress));  // Превращаем массив обратно в строку и сохраняем
   }
 }
 
@@ -48,7 +48,7 @@ export function saveProgress(locationId) {
 
 export function resetProgress() {
   // Просто удаляем ключ из хранилища
-  localStorage.removeItem(STORAGE_KEY);
+  sessionStorage.removeItem(STORAGE_KEY);
   console.log('Прогресс успешно сброшен.');
 }
 
