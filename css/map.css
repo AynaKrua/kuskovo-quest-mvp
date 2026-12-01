@@ -280,8 +280,8 @@ html, body {
 .map-marker--completed .map-marker__outer { background: #3D5E34; }
 
 .map-marker--completed .map-marker__inner {
-  width: 34px;
-  height: 34px;
+  width: 33px;
+  height: 33px;
   background: #B8FF95;
   border-radius: 50%;
   display: flex;
@@ -303,8 +303,8 @@ html, body {
 .map-marker--pending .map-marker__outer { background: var(--color-primary); }
 
 .map-marker--pending .map-marker__inner {
-  width: 34px;
-  height: 34px;
+  width: 33px;
+  height: 33px;
   background: var(--color-inactive-light);
   border-radius: 50%;
   display: flex;
@@ -378,4 +378,14 @@ html, body {
   white-space: nowrap;
   /* Делаем белую обводку, чтобы текст читался на фоне карты */
   text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff;
+}
+
+/* Иконка сувенирной лавки */
+.map-marker__shop-icon {
+  width: 18px;    /* 👈 Было 22px, уменьшили */
+  height: 18px;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
 }

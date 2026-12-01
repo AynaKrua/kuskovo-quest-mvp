@@ -171,7 +171,12 @@ function addShopMarker(mapInstance) {
         <div class="map-marker-wrapper">
             <div class="map-marker map-marker--pending">
                 <div class="map-marker__outer">
-                    <div class="map-marker__inner">1</div>
+                    <div class="map-marker__inner">
+                        <img src="assets/gift.svg"
+                        alt="Сувенирная лавка"
+                        class="map-marker__shop-icon"
+                        draggable="false">
+                    </div>
                 </div>
             </div>
             <div class="marker-label">Сувенирная лавка</div>
@@ -269,7 +274,7 @@ function renderMarkers(locations, mapInstance) {
                                 victoryModal.classList.add('is-open');
                                 document.body.style.overflow = 'hidden';
                             }
-                        }, 800);
+                        }, 2000);
                     }
                 }
             };
