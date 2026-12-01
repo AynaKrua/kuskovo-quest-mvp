@@ -30,6 +30,24 @@ export function openQuiz(data) {
   currentQuizData = data;
   currentQuizCorrectAnswer = data.correctIndex;
 
+   // Если точка уже пройдена — сразу показываем результат (факт), без вопроса
+  if (data.isAlreadyCompleted) {
+    const qStep = document.getElementById('quiz-step-question');
+    const rStep = document.getElementById('quiz-step-result');
+    
+    if (qStep) qStep.style.display = 'none';
+    if (rStep) rStep.style.display = 'flex';
+    
+    // Заполняем данные результата
+    document.getElementById('result-header-title').textContent = data.title;
+    document.getElementById('result-question-text').textContent = data.question;
+    document.getElementById('result-answer-text').textContent = data.options[data.correctIndex];
+    document.getElementById('result-fact-text').textContent = data.fact || 'Интересный факт скоро появится.';
+    
+    openOverlay('quiz-overlay');
+    return; // Выходим, не генерируем варианты ответов
+  }
+
   // Сбрасываем шаги (на случай, если окно было открыто ранее)
   const qStep = document.getElementById('quiz-step-question');
   const rStep = document.getElementById('quiz-step-result');

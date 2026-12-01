@@ -220,7 +220,8 @@ function renderMarkers(locations, mapInstance) {
             // Если точка уже пройдена, вопрос не открываем
             if (completedIds.includes(loc.id)) {
                 console.log(`Точка ${loc.name} уже пройдена.`);
-                return;
+                //return; 
+                //без return позволяет повторно открыть оверлей, проверку отавила на будущее, если будем подкручивать аналитику
             }
 
             const quizData = {
@@ -231,6 +232,7 @@ function renderMarkers(locations, mapInstance) {
                 correctIndex: loc.answers.indexOf(loc.correctAnswer),
                 locationId: loc.id,
                 fact: loc.fact,
+                isAlreadyCompleted: completedIds.includes(loc.id), // ФЛАГ
                 markerInstance: marker,
                 markerIndex: index,
 
